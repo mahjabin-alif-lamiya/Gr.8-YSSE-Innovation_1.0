@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Detectors, MarkedMessage, Reasons } from "@/components/shared/result-details";
 import { ScoreScale, VERDICT_STYLE, VerdictTag } from "@/components/shared/verdict";
@@ -13,6 +13,8 @@ import { EXAMPLES } from "@/constants/examples";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { MAX_CHARS, type Analysis } from "@/schemas/api";
+import { takeShared } from "@/lib/shared";
+import { InstallButton } from "./install-button";
 import { ReportForm } from "./report-form";
 
 export function AnalyzeView() {
@@ -21,15 +23,26 @@ export function AnalyzeView() {
   const [state, setState] = useState<{ loading: boolean; error?: unknown; result?: Analysis }>({ loading: false });
   const resultRef = useRef<HTMLElement>(null);
 
-  async function check() {
+  async function check(message: string) {
     setState({ loading: true });
     try {
-      setState({ loading: false, result: await api.analyze(text) });
+      setState({ loading: false, result: await api.analyze(message) });
       requestAnimationFrame(() => resultRef.current?.focus());
     } catch (error) {
       setState({ loading: false, error });
     }
   }
+
+  useEffect(() => {
+    // Sharing a message is already the request to check it, so no second tap is needed.
+    const timer = setTimeout(() => {
+      const shared = takeShared();
+      if (!shared.trim()) return;
+      setText(shared);
+      void check(shared);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   const { result } = state;
   return (
@@ -38,7 +51,7 @@ export function AnalyzeView() {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (text.trim() && !state.loading) void check();
+          if (text.trim() && !state.loading) void check(text);
         }}
       >
         <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
@@ -74,6 +87,7 @@ export function AnalyzeView() {
           ))}
         </div>
       </form>
+      <InstallButton />
 
       <div aria-live="polite">
         {state.error !== undefined && (

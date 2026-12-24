@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server";
 
 // The browser talks to Next.js only. This is the complete list of backend calls it can reach.
 const ALLOWED: Record<string, RegExp> = {
-  GET: /^(metrics|stats|alerts|auth\/me)$/,
-  POST: /^(analyze|reports|auth\/login|auth\/logout)$/,
+  GET: /^(metrics|stats|alerts|campaigns|auth\/me)$/,
+  POST: /^(analyze|reports|campaigns\/resolve|auth\/login|auth\/logout)$/,
   PATCH: /^alerts\/[0-9a-f]{32}$/,
 };
 const MAX_BODY = 64 * 1024;

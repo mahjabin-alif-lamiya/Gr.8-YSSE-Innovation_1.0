@@ -7,7 +7,9 @@ Checks a suspicious message or link in Bangla, Banglish or English, explains the
 | `/` | Paste a message, get a verdict, advice and the reasons |
 | `/attack-lab` | Edit a scam the way an attacker would and compare the scores |
 | `/performance` | Measured test results and limits |
-| `/admin` | Review queue, decisions and trends (login) |
+| `/admin` | Groups of matching scams, review queue, decisions and trends (login) |
+
+On Android, open the site in Chrome and install it. SentinelAI then appears in the Share menu, so a message can be checked without copying it. iPhone does not offer this to websites, so paste the message there.
 
 ## Run locally
 

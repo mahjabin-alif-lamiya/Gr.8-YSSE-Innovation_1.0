@@ -90,6 +90,10 @@ class AlertUpdate(BaseModel):
     note: Text = Field(default="", max_length=2000)
 
 
+class CampaignUpdate(AlertUpdate):
+    alert_ids: list[Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]] = Field(min_length=1, max_length=300)
+
+
 class AlertOut(BaseModel):
     id: str
     status: Literal["open", "resolved"]

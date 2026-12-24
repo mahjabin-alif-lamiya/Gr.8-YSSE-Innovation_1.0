@@ -131,7 +131,8 @@ class Engine:
         prep = prepare(raw)
         return self.analyze_prepared(prep, blocklist)
 
-    def analyze_prepared(self, prep: Prepared, blocklist: frozenset[str] | set[str] = frozenset()) -> dict:
+    def analyze_prepared(self, prep: Prepared, blocklist: frozenset[str] | set[str] = frozenset(),
+                         confirmed_text: bool = False) -> dict:
         text, links = prep.text, prep.links
         only_link = bool(links) and not re.search(r"\w", re.sub(r"\S*\.\S*", "", text))
         status: dict[str, dict] = {}
@@ -193,7 +194,9 @@ class Engine:
 
         # Link channel: the riskiest link decides
         link_out, p_urls, p_rules_urls, p_link_models = [], [], [], []
-        blocklisted = False
+        blocklisted = confirmed_text  # an administrator already called this same text a scam
+        if confirmed_text:
+            reasons.append(reason("CONFIRMED_CAMPAIGN", "strong", source="threat_feed"))
         for link in links:
             found = check_link(link, text)
             p_rule = rule_risk(found)

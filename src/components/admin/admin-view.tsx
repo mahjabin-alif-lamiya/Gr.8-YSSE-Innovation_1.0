@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
-import type { AlertCase, Stats } from "@/schemas/api";
+import type { AlertCase, Campaign, Stats } from "@/schemas/api";
+import { Campaigns } from "./campaigns";
 import { CaseQueue } from "./case-queue";
 import { LoginForm } from "./login-form";
 import { Trends } from "./trends";
 
 type Status = "open" | "resolved";
-type Loaded = { status: Status; stats: Stats; alerts: AlertCase[] };
+type Loaded = { status: Status; stats: Stats; campaigns: Campaign[]; alerts: AlertCase[] };
 
 export function AdminView() {
   const { t, errorText } = useLanguage();
@@ -21,8 +22,8 @@ export function AdminView() {
 
   const load = useCallback(async () => {
     try {
-      const [stats, alerts] = await Promise.all([api.stats(), api.alerts(status)]);
-      setData({ status, stats, alerts });
+      const [stats, campaigns, alerts] = await Promise.all([api.stats(), api.campaigns(), api.alerts(status)]);
+      setData({ status, stats, campaigns, alerts });
       setError(undefined);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setUser(null);
@@ -75,6 +76,7 @@ export function AdminView() {
       {!data && error === undefined && <p aria-live="polite">{t("লোড হচ্ছে", "Loading")}</p>}
       {data && (
         <>
+          <Campaigns campaigns={data.campaigns} onChanged={load} />
           <CaseQueue alerts={alerts} openCount={data.stats.open_alerts} status={status} onStatus={setStatus} onChanged={load} />
           <Trends stats={data.stats} />
         </>

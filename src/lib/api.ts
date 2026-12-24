@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  alertSchema, analysisSchema, metricsSchema, statsSchema, type Decision,
+  alertSchema, analysisSchema, campaignSchema, metricsSchema, statsSchema, type Decision,
 } from "@/schemas/api";
 
 export class ApiError extends Error {
@@ -46,6 +46,9 @@ export const api = {
   logout: () => call<void>("auth/logout", null, { method: "POST", body: {} }),
   stats: () => call("stats", statsSchema),
   alerts: (status: "open" | "resolved") => call(`alerts?status=${status}&limit=100`, z.array(alertSchema)),
+  campaigns: () => call("campaigns", z.array(campaignSchema)),
+  resolveCampaign: (alert_ids: string[], decision: Decision) =>
+    call("campaigns/resolve", z.object({ resolved: z.number() }), { method: "POST", body: { alert_ids, decision } }),
   resolve: (id: string, decision: Decision, note: string) =>
     call(`alerts/${id}`, alertSchema, { method: "PATCH", body: { decision, note } }),
 };

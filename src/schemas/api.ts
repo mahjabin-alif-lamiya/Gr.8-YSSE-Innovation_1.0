@@ -51,6 +51,17 @@ export const alertSchema = z.object({
   analysis: z.object({ ...resultFields, id: z.string() }),
 });
 
+export const campaignSchema = z.object({
+  alert_ids: z.array(z.string()),
+  count: z.number(),
+  sample: z.string(),
+  verdict: verdictSchema,
+  scam_type: z.string(),
+  hosts: z.array(z.string()),
+  first_seen: z.string(),
+  last_seen: z.string(),
+});
+
 export const statsSchema = z.object({
   days: z.number(),
   total: z.number(),
@@ -109,6 +120,7 @@ export type ResultFields = z.infer<typeof alertSchema>["analysis"];
 export type Verdict = z.infer<typeof verdictSchema>;
 export type AlertCase = z.infer<typeof alertSchema>;
 export type Decision = z.infer<typeof decisionSchema>;
+export type Campaign = z.infer<typeof campaignSchema>;
 export type Stats = z.infer<typeof statsSchema>;
 export type Metrics = z.infer<typeof metricsSchema>;
 export type Scores = z.infer<typeof scores>;

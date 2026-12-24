@@ -47,6 +47,7 @@ export const REASON: Record<string, Label> = {
   MOVE_TO_CHAT: ["টেলিগ্রাম বা হোয়াটসঅ্যাপে নিতে চাইছে", "Wants to move you to Telegram or WhatsApp"],
   NO_REQUEST_FOUND: ["কোনো লিংক, নম্বর বা দাবি নেই, শুধু শব্দগুলো সন্দেহজনক", "No link, number or request, only risky wording"],
   KNOWN_BAD_LINK: ["লিংকটি ক্ষতিকর লিংকের তালিকায় আছে", "The link is on the threat list"],
+  CONFIRMED_CAMPAIGN: ["একই লেখার বার্তা আগেই প্রতারণা বলে প্রমাণিত", "The same message was already confirmed as a scam"],
   GOV_BD_OUTSIDE_GOV: ["সরকারি ঠিকানার মতো দেখায়, কিন্তু gov.bd নয়", "Looks like a government address but is not gov.bd"],
   GOV_CLAIM_MISMATCH: ["সরকারি সেবার কথা বলছে, কিন্তু লিংকটি সরকারি নয়", "Mentions a government service, but the link is not official"],
   LOOKALIKE_CHARACTERS: ["ঠিকানায় দেখতে এক রকম নকল অক্ষর আছে", "The address uses lookalike letters"],

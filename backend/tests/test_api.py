@@ -282,3 +282,52 @@ def test_postgres_tables_are_closed_to_the_public_api(client):
         open_tables = db.scalars(text("select relname from pg_class where relkind = 'r' and not relrowsecurity "
                                       "and relnamespace = 'public'::regnamespace")).all()
     assert open_tables == []
+
+
+WAVE = "Dear customer your nagad wallet verification failed today, complete it now or lose access http://{}.com/a"
+
+
+def _codes(r):
+    return {x["code"] for x in r["reasons"]}
+
+
+def test_campaign_from_grouping_to_protecting_the_next_person(admin):
+    ids = [analyze(admin, WAVE.format(h))["id"] for h in ("wave-one-site", "wave-two-site", "wave-three-site")]
+    group = next(c for c in admin.get("/api/v1/campaigns").json() if "wave-one-site.com" in c["hosts"])
+    assert group["count"] == 3 and len(group["hosts"]) == 3
+    r = admin.post("/api/v1/campaigns/resolve", json={"alert_ids": group["alert_ids"], "decision": "confirmed_scam"})
+    assert r.json() == {"resolved": 3}
+    assert not {c for c in ids} & {a["analysis"]["id"] for a in admin.get("/api/v1/alerts?limit=100").json()}
+    # Same text with an address nobody has seen
+    after = analyze(admin, WAVE.format("wave-never-seen"))
+    assert after["verdict"] == "high_risk" and "CONFIRMED_CAMPAIGN" in _codes(after)
+    # The real company's link with the copied text is not dragged in
+    assert "CONFIRMED_CAMPAIGN" not in _codes(analyze(admin, WAVE.format("wave").replace("wave.com", "www.nagad.com.bd")))
+    # The newest decision wins
+    case = _case_for(admin, after["id"])
+    admin.patch(f"/api/v1/alerts/{case['id']}", json={"decision": "false_alarm"})
+    assert "CONFIRMED_CAMPAIGN" not in _codes(analyze(admin, WAVE.format("wave-later-site")))
+
+
+def test_unrelated_messages_are_not_one_campaign(admin):
+    a = analyze(admin, "Your bkash account will be blocked. Send your PIN immediately to rahim http://first-unrelated.com")["id"]
+    b = analyze(admin, "আপনি লটারি জিতেছেন, পুরস্কার নিতে এখনই ওটিপি দিন আর ফি জমা দিন http://second-unrelated.com")["id"]
+    assert a and b
+    for c in admin.get("/api/v1/campaigns").json():
+        assert not {"first-unrelated.com", "second-unrelated.com"} <= set(c["hosts"])
+
+
+def test_campaigns_need_a_login_and_real_ids(client):
+    assert client.get("/api/v1/campaigns").status_code == 401
+    assert client.post("/api/v1/campaigns/resolve", json={"alert_ids": ["0" * 32], "decision": "unclear"}).status_code == 401
+
+
+def test_a_scam_the_models_miss_is_caught_after_one_decision(admin):
+    text = "ভাই আমি {} বলছি, আগের নাম্বারটা হারিয়ে গেছে, এখন থেকে এই নাম্বারে কথা বলবেন, একটু পরে কল দিচ্ছি"
+    first = analyze(admin, text.format("রাসেল"))
+    assert first["verdict"] == "low_risk"
+    admin.post("/api/v1/reports", json={"analysis_id": first["id"], "reason": "scam"})
+    case = _case_for(admin, first["id"])
+    admin.patch(f"/api/v1/alerts/{case['id']}", json={"decision": "confirmed_scam"})
+    after = analyze(admin, text.format("করিম"))
+    assert after["verdict"] == "high_risk" and "CONFIRMED_CAMPAIGN" in _codes(after)

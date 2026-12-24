@@ -18,14 +18,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import config
+from . import campaigns, config
 from .db import (CLEARED, Alert, Analysis, AuditLog, Indicator, Report, SessionLocal, User, blocked_hosts, create_tables,
                  import_blocklist_file, now, purge_old)
 from .detectors import Engine, ModelsUnavailable
 from .feed import refresh_forever
 from .preprocess import MAX_LINKS, parse_link, prepare
 from .rules import blockable
-from .schemas import (AlertOut, AlertUpdate, AnalyzeRequest, AnalyzeResponse, LoginRequest, ReportRequest)
+from .schemas import (AlertOut, AlertUpdate, AnalyzeRequest, AnalyzeResponse, CampaignUpdate, LoginRequest, ReportRequest)
 from .security import RateLimit, hash_password, require_admin, verify_password
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -150,12 +150,13 @@ def analyze(body: AnalyzeRequest):
         _purge_daily()
         with SessionLocal() as db:
             blocked = blocked_hosts(db, hosts)
+            confirmed = campaigns.already_confirmed(db, prep)
         db_ok = True
     except SQLAlchemyError:
         log.error("Database unavailable: threat list not checked")
-        blocked, db_ok = set(), False
+        blocked, confirmed, db_ok = set(), False, False
 
-    result = app.state.engine.analyze_prepared(prep, blocked)
+    result = app.state.engine.analyze_prepared(prep, blocked, confirmed)
     if hosts and not db_ok:
         result["detectors"].append({"name": "threat_feed", "risk": None, "status": "unavailable"})
 
@@ -295,20 +296,41 @@ def _learn_from_decision(db, analysis: Analysis, decision: str, user: User) -> N
                 db.add(AuditLog(user_id=user.id, action="indicator_removed", target_id=link.host[:64]))
 
 
+def _decide(db, alert: Alert, body: AlertUpdate, user: User) -> Analysis:
+    alert.status, alert.decision, alert.note = "resolved", body.decision, prepare(body.note).text
+    alert.assigned_to, alert.resolved_at = user.id, now()
+    db.add(AuditLog(user_id=user.id, action=f"alert_{body.decision}", target_id=alert.id))
+    analysis = db.get(Analysis, alert.analysis_id)
+    _learn_from_decision(db, analysis, body.decision, user)
+    db.flush()
+    return analysis
+
+
 @app.patch("/api/v1/alerts/{alert_id}", response_model=AlertOut)
 def resolve_alert(alert_id: str, body: AlertUpdate, user: User = Depends(require_admin)):
     with SessionLocal.begin() as db:
         alert = db.get(Alert, alert_id)
         if not alert:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "That case does not exist."})
-        alert.status, alert.decision, alert.note = "resolved", body.decision, prepare(body.note).text
-        alert.assigned_to, alert.resolved_at = user.id, now()
-        db.add(AuditLog(user_id=user.id, action=f"alert_{body.decision}", target_id=alert_id))
-        analysis = db.get(Analysis, alert.analysis_id)
-        _learn_from_decision(db, analysis, body.decision, user)
+        analysis = _decide(db, alert, body, user)
         count = db.scalar(select(func.count(Report.id)).where(Report.analysis_id == analysis.id))
-        db.flush()
         return _alert_out(alert, analysis, count)
+
+
+@app.get("/api/v1/campaigns", dependencies=[Depends(require_admin)])
+def list_campaigns():
+    with SessionLocal() as db:
+        return campaigns.find(db)
+
+
+@app.post("/api/v1/campaigns/resolve")
+def resolve_campaign(body: CampaignUpdate, user: User = Depends(require_admin)):
+    """One decision for every case the administrator saw in the group. Cases already resolved are left alone."""
+    with SessionLocal.begin() as db:
+        found = db.scalars(select(Alert).where(Alert.id.in_(body.alert_ids), Alert.status == "open")).all()
+        for alert in found:
+            _decide(db, alert, body, user)
+        return {"resolved": len(found)}
 
 
 @app.get("/api/v1/stats", dependencies=[Depends(require_admin)])

@@ -33,6 +33,8 @@ API reference with all fields: `http://localhost:8000/docs`.
 | `POST /api/v1/auth/login`, `/logout`, `GET /auth/me` | Login: 5 a minute | Administrator session |
 | `GET /api/v1/alerts` | Admin | Cases, conflicts first |
 | `PATCH /api/v1/alerts/{id}` | Admin | Record a decision and note |
+| `GET /api/v1/campaigns` | Admin | Open cases grouped by shared link or near-identical text |
+| `POST /api/v1/campaigns/resolve` | Admin | One decision for a whole group |
 | `GET /api/v1/stats` | Admin | Counts by day, type and verdict |
 
 Every error has the shape `{"error": {"code": "...", "message": "..."}}`.
@@ -62,6 +64,8 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 ## Learning from decisions
 
 - **Scam** adds the riskiest link's host to the threat list at once, for 30 days. Shared hosts such as `t.me`, short links and official domains are never added.
+- A new message whose words match a confirmed scam by 80% or more is high risk at once, even when the link is new. The newest decision on a matching text wins. Texts under five words and messages with only official links are never matched, and a message without a link is never matched to one with a link.
+- Open cases that share a link, or 60% of their words, are shown to the administrator as one group. The count is the number of checks, not of people.
 - **Genuine** takes the host off the list, and the feed cannot bring it back for 30 days.
 - Decisions reach the models only through `python -m ml.pipeline --with-reviews`, which has a quality gate.
 - Set `FEED_URL` to refresh the OpenPhish feed every 12 hours, or run `python -m app.feed` once.
@@ -73,7 +77,7 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 - Masking works by pattern. Names and addresses are not removed.
 - Passwords use Argon2. The session cookie is HTTP-only and same-site strict.
 - Model files are checked against `manifest.json` before loading.
-- User reports open a case. They never change a score or retrain a model.
+- User reports open a case. Only an administrator's decision can change later scores.
 
 ## Limits
 
