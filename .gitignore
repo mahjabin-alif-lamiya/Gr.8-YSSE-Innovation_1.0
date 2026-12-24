@@ -18,4 +18,5 @@ __pycache__/
 .ipynb_checkpoints/
 *.db
 backend/ml/data/raw/
+backend/ml/candidates/
 backend/ml/data/team_*.csv

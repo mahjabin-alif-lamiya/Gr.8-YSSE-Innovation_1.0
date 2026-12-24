@@ -65,7 +65,7 @@ Use focused branches such as `feature/frontend` or `feature/backend`. Pull befor
 
 Live site: https://sentinelai-bd.onrender.com
 
-![Deploy](https://github.com/engr-monir-m7/Gr.8-YSSE-Innovation_1.0/actions/workflows/deploy.yml/badge.svg?branch=main)
+![Deploy](https://github.com/reazulzishan/Gr.8-YSSE-Innovation_1.0/actions/workflows/deploy.yml/badge.svg?branch=main)
 
 Every push to `main` or `feature/backend` starts `.github/workflows/deploy.yml`:
 
@@ -83,7 +83,7 @@ To run it elsewhere, use `docker compose up` for the API with PostgreSQL, or bui
 
 ## Disclosure
 
-- **Data:** Bangalabarta, BTTC, SMS Phishing Dataset, PhiUSIIL, OpenPhish feed. Links are in `docs/TRAINING.md`.
+- **Data:** Bangalabarta, BTTC, SMS Phishing Dataset, PhiUSIIL, OpenPhish feed. Two more datasets are used only for the final test. Links are in `docs/TRAINING.md`.
 - **Synthetic data:** 165 written training examples in `backend/ml/synthetic.py`, never used in a reported test.
 - **AI assistance:** Claude Code helped with planning, code, tests and documentation.
 - Nothing on screen is simulated. The example buttons only fill the text box.

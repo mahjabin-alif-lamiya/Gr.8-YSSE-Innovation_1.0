@@ -1,14 +1,14 @@
 {
-  "model_version": "1.1.0",
-  "trained_at": "2026-12-24T06:11:07+00:00",
+  "model_version": "1.2.0",
+  "trained_at": "2026-12-24T19:32:34+00:00",
   "python": "3.14.10",
   "scikit_learn": "1.10.0",
   "lightgbm": "4.7.0",
   "files": {
-    "text.joblib": "d843d78cff1eebdd1f76055d41f91d78991d8b7a7653cc32ae1b1cb902ef4b71",
-    "link.joblib": "86ade02ca3e129444c7b7ddd1b65c009f8213e267d547277ef4cb5870317b852",
+    "text.joblib": "00cda0c8ea03f76b64ddb330777760a1c36b3e5cf7b7452a1442241f0af53d36",
+    "link.joblib": "e389b52e67377c8b7fbc3926c31db4ab18b4cdc002837b564fadffd7e47df659",
     "similarity.joblib": "083c9d69093151888cc3e88977a8fe64a5a1157b6fb66c670a4eb320af9811c1",
-    "anomaly.joblib": "d9bcca5816dc88d101c2ff447c174318445c85b9c530bb91986ded27de03764c"
+    "anomaly.joblib": "3f042c9a353d3aa173768f6d85b6b6f9d4222073125b7152d0b18bf1da906368"
   },
   "data": {
     "bangalabarta": {

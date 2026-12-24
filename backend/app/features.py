@@ -6,7 +6,7 @@ import re
 from collections import Counter
 
 from .preprocess import Link, lang_profile, replace_links
-from .rules import RISKY_TLDS, brand_in_host
+from .rules import FREE_HOSTING, RISKY_TLDS, SHORTENERS, USER_PAGES, brand_in_host
 
 # Registered domain only. In PhiUSIIL every legitimate link is "https://www.<domain>" with no path, so the scheme,
 # path and subdomain teach the model the file format instead of phishing. Rules read those parts instead.
@@ -15,6 +15,8 @@ LINK_FEATURES = [
     "digit_count", "digit_ratio", "name_entropy", "vowel_ratio", "max_consonant_run", "distinct_char_ratio",
     "suffix_len", "suffix_risky", "suffix_common", "is_ip", "non_ascii", "brand_in_host", "sensitive_word",
 ]
+LETTER_PATTERN = "letter_pattern"  # extra column: what the character model says about the name
+_DIAL_CODE = re.compile(r"\*\d[\d*]*#")
 MESSAGE_FEATURES = [
     "log_len", "link_count", "mask_count", "digit_ratio", "punct_ratio", "upper_ratio", "bangla", "latin",
     "non_bmp_ratio", "longest_token",
@@ -28,6 +30,26 @@ def entropy(s: str) -> float:
         return 0.0
     n = len(s)
     return -sum(c / n * math.log2(c / n) for c in Counter(s).values())
+
+
+def judged_link(link: Link) -> Link | None:
+    """The name the link model should read, or None when the address says nothing about its owner.
+
+    On a free host the site's own name is judged, because the platform's name is the same for every site on it. The
+    platform's ending carries no information either, so a neutral one takes its place.
+    """
+    if link.registered in SHORTENERS or link.host in USER_PAGES:
+        return None
+    if link.registered not in FREE_HOSTING:
+        return link
+    if not link.subdomain:
+        return None
+    name = link.subdomain.split(".")[-1]
+    return Link(link.raw, f"{name}.com", "", name, "com", f"{name}.com", link.path)
+
+
+def link_text(link: Link) -> str:
+    return f"^{link.domain}.{link.suffix}$"
 
 
 def link_features(link: Link) -> list[float]:
@@ -46,6 +68,7 @@ def link_features(link: Link) -> list[float]:
 
 
 def message_features(text: str, link_count: int) -> list[float]:
+    text = _DIAL_CODE.sub(" ", text)  # operator offers are full of codes such as *121*299#, which is normal
     n = max(len(text), 1)
     lang = lang_profile(text)
     return [

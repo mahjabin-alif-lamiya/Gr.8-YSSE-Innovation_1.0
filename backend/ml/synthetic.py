@@ -46,6 +46,17 @@ LEGIT = [
     "tomar {brand} number ta dao, {amt} taka pathai dibo", "bill ta ami {brand} e pay kore diyechi, {amt} taka",
     "assignment ta submit korso? kalke last date", "taka peyechi vai, onek dhonnobad",
     "office theke ber hoye call diyo, ekshathe bari jabo", "amar card er bill koto ashche dekho to",
+    # Security alerts ask the reader to call when something is wrong, which looks like a scam to a naive model.
+    "BDT {amt} withdrawn from ATM with your {bank} card on {when}. If you did not do this, please contact our 24 hour helpline.",
+    "{bank}: online purchase of BDT {amt} at {shop} approved. If this transaction is not yours, block the card from the app.",
+    "New login to your {bank} app on {when}. If it was not you, change your password from the app.",
+    "আপনার কার্ড দিয়ে {shop} এ {amt} টাকা খরচ হয়েছে। লেনদেনটি আপনার না হলে {bank} এর কল সেন্টারে জানান।",
+    "{bank} অ্যাপে নতুন ডিভাইস থেকে লগইন হয়েছে। এটি আপনি না হলে দ্রুত শাখায় যোগাযোগ করুন।",
+    "{when} তারিখে বুথ থেকে {amt} টাকা উত্তোলন করেছেন। বর্তমান ব্যালেন্স {amt2} টাকা। {bank}",
+    "আপনার একাউন্টে বেতন বাবদ {amt} টাকা যোগ হয়েছে। মোট ব্যালেন্স {amt2} টাকা।",
+    "apnar {bank} account e {amt} taka joma hoyeche. balance {amt2} taka", "{amt} taka cash out shofol hoyeche. charge 9 taka. TrxID {trx}",
+    "apnar {brand} code {code}. karo sathe share korben na", "bhai tomar {amt} taka ta pathay diyechi, peyecho?",
+    "tumi je taka dhar niyecho oita kobe dibe", "aj {shop} e jabo, tumi ashba?",
 ]
 SCAM = [
     "apnar {brand} account off hoye geche, chalu korte pin ta bolun", "{brand} theke bolchi, apnar number e ekta code geche, code ta din",
@@ -76,6 +87,12 @@ SCAM = [
     "আপনার গাড়ির নামে ট্রাফিক জরিমানা হয়েছে। আজই পরিশোধ করুন {bad}",
     "সরকারি ভাতা {amt} টাকা পেয়েছেন। টাকা তুলতে লিংকে তথ্য দিন {bad}",
     "আপনার পার্সেল আটকে আছে। ডেলিভারি চার্জ {amt} টাকা পাঠান {phone}",
+    # Someone pretends to be a relative or friend in trouble.
+    "Dad I lost my phone and I am using a friend's number. I need BDT {amt} right now, please send it to {phone}",
+    "I had an accident and I am at the hospital. Please transfer BDT {amt} quickly to {phone}, I will explain later",
+    "বাবা আমার ফোন হারিয়ে গেছে, এটা বন্ধুর নম্বর। এখনই {amt} টাকা লাগবে, {phone} এ পাঠাও",
+    "দোস্ত হাসপাতালে আছি, খুব দরকার। {phone} নম্বরে {amt} টাকা {brand} করে দে, কাল দিয়ে দিব",
+    "abbu ami thanay atke gechi, {amt} taka lagbe ekhoni, {phone} e {brand} koro", "dosto amar accident hoyeche, joruri {amt} taka pathao ei number e {phone}",
 ]
 
 

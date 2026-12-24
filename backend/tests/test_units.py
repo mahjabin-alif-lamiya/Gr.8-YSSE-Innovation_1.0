@@ -141,3 +141,58 @@ def test_name_before_at_sign_is_a_disguise_not_an_email():
     assert [x.host for x in p.links] == ["evil-site.xyz", "evil.com"]
     assert p.text.count("<EMAIL>") == 1 and "hunter22" not in p.text
     assert "DISGUISED_ADDRESS" in {r["code"] for r in check_link(p.links[0])}
+
+
+# --- 1.2.0: free hosts, Google user pages, transliteration, frozen split ---
+def test_free_host_is_judged_by_the_sites_own_name():
+    from app.features import judged_link, link_text
+    from app.preprocess import parse_link
+
+    assert link_text(judged_link(parse_link("https://bkash-login.weebly.com/a"))) == "^bkash-login.com$"
+    assert judged_link(parse_link("https://weebly.com/")) is None
+    assert judged_link(parse_link("https://bit.ly/abc")) is None
+    assert judged_link(parse_link("https://example.com/")).domain == "example"
+
+
+@pytest.mark.parametrize("url", ["https://sites.google.com/view/bkash-offer", "https://docs.google.com/forms/d/1", "https://forms.gle/x"])
+def test_pages_anyone_can_publish_on_google_are_not_official(url):
+    from app.features import judged_link
+    from app.preprocess import parse_link
+    from app.rules import blockable, check_link, is_official
+
+    link = parse_link(url)
+    codes = {r["code"] for r in check_link(link, "")}
+    assert not is_official(link) and "OFFICIAL_DOMAIN" not in codes and "BRAND_IN_ADDRESS" not in codes
+    assert not blockable(link) and judged_link(link) is None
+
+
+def test_google_itself_stays_official():
+    from app.preprocess import parse_link
+    from app.rules import is_official
+
+    assert is_official(parse_link("https://www.google.com/search")) and is_official(parse_link("https://accounts.google.com"))
+
+
+def test_transliteration_has_no_bangla_left_and_is_repeatable():
+    from ml.banglish import transliterate
+
+    text = "আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে, ৫০০ টাকা পাঠান"
+    out = transliterate(text, 3)
+    assert out == transliterate(text, 3)
+    assert not any("\u0980" <= c <= "\u09ff" for c in out)
+
+
+def test_frozen_split_never_moves_a_held_out_message(tmp_path):
+    import pandas as pd
+
+    from ml import train as T
+
+    df = pd.DataFrame({"key": ["a", "b", "c", "d"], "group": ["1", "2", "2", "3"], "part": None})
+    pd.DataFrame({"key": [T.key_hash("a"), T.key_hash("b")], "part": ["train", "test"]}).to_csv(tmp_path / "s.csv", index=False)
+    out = T.frozen_split(df, tmp_path / "s.csv").set_index("key").part.to_dict()
+    assert out == {"a": "train", "b": "test", "d": "train"}  # c starts like the held-out b, so it is left out
+
+
+@pytest.mark.parametrize("url", ["https://sites.google.com/view/bkash-offer", "https://forms.gle/x", "https://bit.ly/abc", "https://weebly.com/"])
+def test_a_lone_link_nobody_can_judge_goes_to_review(models_dir, url):
+    assert Engine(models_dir).analyze(url)["verdict"] == "needs_review"
