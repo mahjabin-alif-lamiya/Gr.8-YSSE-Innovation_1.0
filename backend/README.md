@@ -52,10 +52,10 @@ Every error has the shape `{"error": {"code": "...", "message": "..."}}`.
 
 1. Normalise the text, extract links, mask phone numbers, OTPs, cards, accounts and emails.
 2. Message risk = noisy-OR of the text model, the message rules (strong 0.6, medium 0.3, weak 0.1) and a similarity match (0.3). A message that only warns against sharing a code is multiplied by 0.6.
-3. Link risk = noisy-OR of the link model and link rules, for the riskiest link. A listed official domain gets 0.02. The link model does not judge short links, because their domain hides the destination.
+3. Link risk = noisy-OR of the link model and link rules, for the riskiest link. A listed official domain gets 0.02. The link model does not judge short links or Google Sites, Docs, Drive and Forms pages, because the address does not show who made them. On a free host such as `pages.dev` it judges the site's own name.
 4. `risk = max(message, link)`. If both are 0.5 or more, add `0.5 * (1 - risk) * min(message, link)`. A known bad link is at least 0.95.
 5. Below 40 is low risk, 40-69 suspicious, 70 and above high risk.
-6. **Needs review** when one detector is at 0.70 or more while the text model or an official domain is at 0.30 or less, when an unusual message scores below 40, when a short link comes alone, or when only the wording looks risky and the message has no link, contact or request. Silent rules and a low link-model score are not votes for "safe".
+6. **Needs review** when one detector is at 0.70 or more while the text model or an official domain is at 0.30 or less, when an unusual message with a link, contact or request scores below 40, when a short link comes alone, or when only the wording looks risky and the message has no link, contact or request. Silent rules and a low link-model score are not votes for "safe".
 
 The weights in steps 2 and 3 are hand-set, not learned, because no dataset labels a message and its link together.
 

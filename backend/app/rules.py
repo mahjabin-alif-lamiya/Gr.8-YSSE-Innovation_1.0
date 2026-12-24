@@ -50,13 +50,22 @@ CHANNEL_BRANDS = {"WhatsApp", "Facebook", "Google"}
 OFFICIAL_DOMAINS = frozenset(d for b in BRANDS.values() for d in b.official)
 
 SHORTENERS = frozenset(
-    "bit.ly tinyurl.com t.co goo.gl is.gd cutt.ly rb.gy shorturl.at ow.ly tiny.cc s.id rebrand.ly".split())
+    "bit.ly tinyurl.com t.co goo.gl is.gd cutt.ly rb.gy shorturl.at ow.ly tiny.cc s.id rebrand.ly "
+    "t.ly bit.do short.gy v.ht urlz.fr".split())
 RISKY_TLDS = frozenset(
     "xyz top click live shop online site icu buzz cfd sbs cyou rest monster quest fun vip tk ml ga cf gq".split())
-# Anyone can publish under these, so the domain's own reputation says little.
+# Anyone can publish under these, so the domain's own reputation says little. Almost half of the phishing links in
+# PhiUSIIL sit on such hosts.
 FREE_HOSTING = frozenset(
     "weebly.com web.app firebaseapp.com github.io blogspot.com wixsite.com netlify.app vercel.app pages.dev "
-    "workers.dev r2.dev glitch.me 000webhostapp.com webflow.io".split())
+    "workers.dev r2.dev glitch.me 000webhostapp.com webflow.io repl.co replit.app weeblysite.com square.site xsph.ru "
+    "pantheonsite.io godaddysites.com duckdns.org webwave.dev fleek.co fleek.one tw1.ru yolasite.com appspot.com run.app "
+    "myportfolio.com plesk.page start.page boxmode.io swtest.ru jimdosite.com webcindario.com mystrikingly.com "
+    "herokuapp.com onrender.com rf.gd codeanyapp.com azurewebsites.net surge.sh brizy.site bio.site framer.app "
+    "framer.website gitbook.io bolt.host lovable.app craftum.io ipfs.io dweb.link cf-ipfs.com cloudflare-ipfs.com "
+    "w3s.link".split())
+# Google owns the domain, but any visitor can publish a page or a form here.
+USER_PAGES = frozenset("sites.google.com docs.google.com drive.google.com forms.gle".split())
 # Hosts used by everyone. One bad page on them must not block the whole host.
 SHARED_HOSTS = frozenset("t.me wa.me ipfs.io googleapis.com amazonaws.com cloudfront.net dropbox.com".split())
 GOV_WORDS = re.compile(
@@ -167,18 +176,19 @@ def is_gov(link: Link) -> bool:
 
 
 def is_official(link: Link) -> bool:
-    return link.registered in OFFICIAL_DOMAINS or is_gov(link)
+    return (link.registered in OFFICIAL_DOMAINS and link.host not in USER_PAGES) or is_gov(link)
 
 
 def blockable(link: Link) -> bool:
     """May this host go on the threat list without blocking innocent pages?"""
     shared = link.registered in SHORTENERS or link.registered in SHARED_HOSTS
-    return not (is_official(link) or shared or link.host == "" or link.host in FREE_HOSTING)
+    return not (is_official(link) or shared or link.host == "" or link.host in FREE_HOSTING
+                or link.host in USER_PAGES)
 
 
 def brand_in_host(link: Link) -> tuple[str, bool] | None:
     """(brand, exact) if the address names a brand that does not own it."""
-    if link.is_ip or is_official(link):
+    if link.is_ip or is_official(link) or link.host in USER_PAGES:
         return None
     host = skeleton(link.host)
     tokens = [t for t in re.split(r"[.-]", host) if t]
@@ -213,8 +223,8 @@ def check_link(link: Link, text: str = "") -> list[dict]:
             out.append(reason("GOV_CLAIM_MISMATCH", "medium", host))
     if link.registered in SHORTENERS:
         out.append(reason("SHORTENED_LINK", "weak", host))
-    if link.registered in FREE_HOSTING:
-        out.append(reason("FREE_HOSTING", "weak", link.registered))
+    if link.registered in FREE_HOSTING or link.host in USER_PAGES:
+        out.append(reason("FREE_HOSTING", "weak", link.host if link.host in USER_PAGES else link.registered))
     if link.suffix.split(".")[-1] in RISKY_TLDS:
         out.append(reason("RISKY_ENDING", "weak", "." + link.suffix))
     if re.search(r"login|verify|secure|update|confirm|kyc|wallet|otp|reward|bonus", link.path, re.I):
