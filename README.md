@@ -65,7 +65,7 @@ Use focused branches such as `feature/frontend` or `feature/backend`. Pull befor
 
 Live site: https://sentinelai-bd.onrender.com
 
-![Deploy](https://github.com/engr-monir-m7/Gr.8-YSSE-Innovation_1.0/actions/workflows/deploy.yml/badge.svg?branch=main)
+![Deploy](https://github.com/reazulzishan/Gr.8-YSSE-Innovation_1.0/actions/workflows/deploy.yml/badge.svg?branch=main)
 
 Every push to `main` or `feature/backend` starts `.github/workflows/deploy.yml`:
 
