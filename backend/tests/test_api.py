@@ -28,6 +28,13 @@ def test_genuine_otp_is_low_risk_and_never_stored(client):
         assert "482913" not in str(vars(db.get(Analysis, r["id"])))
 
 
+def test_validation_errors_do_not_echo_sensitive_input(client):
+    secret = "OTP-482913-secret"
+    r = client.post("/api/v1/analyze", json={"text": 123, "password": secret})
+    assert r.status_code == 422
+    assert secret not in r.text
+
+
 def test_fake_gov_address(client):
     r = analyze(client, "Apnar passport abedone bhul ache. Songshodhon korun: passport-gov-bd.example")
     assert r["verdict"] in ("high_risk", "needs_review", "suspicious")
@@ -115,6 +122,19 @@ def test_report_to_resolution(admin):
     assert stats["total"] == sum(stats["by_verdict"].values()) > 0 and stats["by_day"]
     admin.post("/api/v1/auth/logout")
     assert admin.get("/api/v1/stats").status_code == 401
+
+
+def test_report_comment_is_masked_before_persistence(admin):
+    from app.db import Report, SessionLocal
+
+    analysis = analyze(admin, OTP)
+    comment = "Call 01712345678 or email victim@example.com; OTP 482913"
+    r = admin.post("/api/v1/reports", json={"analysis_id": analysis["id"], "reason": "scam", "comment": comment})
+    assert r.status_code == 201
+    with SessionLocal() as db:
+        saved = db.get(Report, r.json()["id"])
+        assert saved is not None
+        assert all(value not in saved.comment_masked for value in ("01712345678", "victim@example.com", "482913"))
 
 
 def test_conflicts_come_first(admin):
