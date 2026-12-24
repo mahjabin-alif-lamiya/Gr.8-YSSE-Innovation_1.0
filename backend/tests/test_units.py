@@ -59,6 +59,11 @@ def test_fusion_matches_the_documented_example():
     assert fuse(0.1, 0.1, blocklisted=True) == 0.95
 
 
+def test_missing_detector_values_are_not_treated_as_risk():
+    assert fuse(None, None) == 0.0
+    assert fuse(None, 0.0) == 0.0
+
+
 def test_groups_never_cross_parts(data):
     for df in data:
         assert df.groupby("group").part.nunique().max() == 1
