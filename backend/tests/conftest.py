@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="sentinel-test-"))
-os.environ.update(DATABASE_URL=os.getenv("TEST_DATABASE_URL") or f"sqlite:///{TMP / 'test.db'}", FEED_URL="", MODELS_DIR=str(TMP / "models"),
+os.environ.update(DATABASE_URL=os.getenv("TEST_DATABASE_URL") or f"sqlite:///{TMP / 'test.db'}", FEED_URL="", GEMINI_API_KEY="", GEMINI_MODEL="", GEMINI_DAILY_LIMIT="", MODELS_DIR=str(TMP / "models"),
                   BLOCKLIST_FILE=str(TMP / "blocklist.txt"), SESSION_SECRET="test-only", PROXY_KEY="proxy-test",
                   COOKIE_SECURE="false", ADMIN_EMAIL="admin@example.test", ADMIN_PASSWORD="local-test-value")
 (TMP / "blocklist.txt").write_text("https://known-bad-site.com/login\n# comment\n")
@@ -67,8 +67,8 @@ def models_dir(data):
 
 @pytest.fixture
 def client(models_dir):
-    from app import accounts, history, main
-    for route in [*main.app.routes, *accounts.router.routes, *history.router.routes]:  # each test starts with fresh rate limits
+    from app import accounts, assistant, history, main
+    for route in [*main.app.routes, *accounts.router.routes, *history.router.routes, *assistant.router.routes]:  # each test starts with fresh rate limits
         for dep in getattr(getattr(route, "dependant", None), "dependencies", []):
             if hasattr(dep.call, "hits"):
                 dep.call.hits.clear()

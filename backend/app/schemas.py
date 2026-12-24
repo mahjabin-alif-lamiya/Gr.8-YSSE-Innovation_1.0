@@ -96,6 +96,34 @@ class AccountOut(BaseModel):
     created_at: datetime
 
 
+MAX_REPLY = 2000
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: Text = Field(max_length=MAX_REPLY)  # an answer must fit back in as history
+
+
+class ChatRequest(BaseModel):
+    message: Text = Field(max_length=1000)
+    language: Literal["bn", "en"]
+    consent: bool = False
+    analysis_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    history: list[ChatTurn] = Field(default=[], max_length=6)
+
+    @field_validator("message")
+    @classmethod
+    def has_words(cls, v: str) -> str:
+        if not any(c.isalnum() for c in v):
+            raise ValueError("Write a question.")
+        return v
+
+
+class ChatOut(BaseModel):
+    reply: str
+    refused: bool
+
+
 class SaveRequest(BaseModel):
     analysis_id: str = Field(pattern=r"^[0-9a-f]{32}$")
 

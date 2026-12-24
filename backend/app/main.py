@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import accounts, campaigns, config, history
+from . import accounts, assistant, campaigns, config, history
 from .db import (CLEARED, Alert, Analysis, AuditLog, Indicator, Report, SessionLocal, User, blocked_hosts, create_tables,
                  import_blocklist_file, now, purge_old)
 from .detectors import Engine, ModelsUnavailable
@@ -77,6 +77,7 @@ app.add_middleware(SessionMiddleware, secret_key=config.SESSION_SECRET or secret
                    https_only=config.COOKIE_SECURE)
 app.include_router(accounts.router)
 app.include_router(history.router)
+app.include_router(assistant.router)
 
 
 @app.middleware("http")
