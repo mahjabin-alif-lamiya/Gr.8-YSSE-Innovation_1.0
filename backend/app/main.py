@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import campaigns, config
+from . import accounts, campaigns, config
 from .db import (CLEARED, Alert, Analysis, AuditLog, Indicator, Report, SessionLocal, User, blocked_hosts, create_tables,
                  import_blocklist_file, now, purge_old)
 from .detectors import Engine, ModelsUnavailable
@@ -75,6 +75,7 @@ app = FastAPI(title="SentinelAI API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=config.SESSION_SECRET or secrets.token_hex(32),
                    session_cookie="sentinel_session", max_age=8 * 3600, same_site="strict",
                    https_only=config.COOKIE_SECURE)
+app.include_router(accounts.router)
 
 
 @app.middleware("http")

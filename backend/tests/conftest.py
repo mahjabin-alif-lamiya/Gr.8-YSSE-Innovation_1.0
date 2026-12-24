@@ -67,8 +67,8 @@ def models_dir(data):
 
 @pytest.fixture
 def client(models_dir):
-    from app import main
-    for route in main.app.routes:  # each test starts with fresh rate limits
+    from app import accounts, main
+    for route in [*main.app.routes, *accounts.router.routes]:  # each test starts with fresh rate limits
         for dep in getattr(getattr(route, "dependant", None), "dependencies", []):
             if hasattr(dep.call, "hits"):
                 dep.call.hits.clear()

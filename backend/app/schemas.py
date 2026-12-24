@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
 from .preprocess import MAX_CHARS
 
@@ -83,6 +83,17 @@ class ReportRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: Text = Field(max_length=255)
     password: str = Field(max_length=200)
+
+
+class AccountRequest(BaseModel):
+    email: Text = Field(max_length=255)
+    password: str = Field(max_length=128)
+
+
+class AccountOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    email: str
+    created_at: datetime
 
 
 class AlertUpdate(BaseModel):

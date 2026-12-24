@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import threading
 import time
 from collections import defaultdict, deque
 
@@ -13,15 +14,19 @@ from .db import SessionLocal, User
 
 _hasher = PasswordHasher()
 _DUMMY_HASH = _hasher.hash("no such user")  # keeps timing equal for unknown emails
+# One Argon2 hash needs 64 MB for a moment. The free server has 512 MB, so a rush of sign-ins must wait in line.
+_hashing = threading.Semaphore(2)
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _hashing:
+        return _hasher.hash(password)
 
 
 def verify_password(stored: str | None, password: str) -> bool:
     try:
-        return _hasher.verify(stored or _DUMMY_HASH, password) and stored is not None
+        with _hashing:
+            return _hasher.verify(stored or _DUMMY_HASH, password) and stored is not None
     except (Argon2Error, InvalidHashError):
         return False
 
