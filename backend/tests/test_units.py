@@ -19,6 +19,18 @@ def test_masking_removes_personal_numbers():
     assert "01712345678" not in p.links[0].defanged
 
 
+def test_prepare_never_fetches_submitted_urls(monkeypatch):
+    import urllib.request
+
+    def fail(*_args, **_kwargs):
+        raise AssertionError("submitted URL was fetched")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fail)
+    p = prepare("Please check https://example.com/otp/482913")
+    assert p.links and p.links[0].registered == "example.com"
+    assert "482913" not in p.text
+
+
 def test_joiner_kept_in_bangla_and_removed_in_latin():
     assert "\u200d" in prepare("র\u200d্যাব".replace("্", "") + " ক\u200dখ").text
     assert prepare("bk\u200dash").text == "bkash"
