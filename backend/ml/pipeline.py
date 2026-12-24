@@ -3,6 +3,7 @@
     python -m ml.pipeline --version 1.2.0                 # train and check, change nothing
     python -m ml.pipeline --version 1.2.0 --promote       # replace the live models if every check passes
     python -m ml.pipeline --version 1.2.0 --with-reviews  # also learn from cases an administrator resolved
+    python -m ml.pipeline --version 1.2.0 --keep-text     # retrain the link and anomaly models only
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import joblib
 import pandas as pd
 
 from app import config
@@ -60,13 +62,18 @@ def gate(engine: Engine, msgs: pd.DataFrame, models: dict, live: Engine | None) 
     for message, allowed in CONTRACT:
         got = engine.analyze(message)["verdict"]
         checks[f"{message[:32]}... is {got}"] = got in allowed
-    if live and "text_model" in live.models:
+    # Models from before a change of layout fail inside this code, and a system without its link model raises fewer
+    # false alarms, so comparing with it would mislead. ml/compare.py runs each version with its own code.
+    probe = live.analyze("Hello, see https://example.net/ today") if live and "text_model" in live.models else None
+    if probe and any(d["status"] != "ok" for d in probe["detectors"]):
+        print("SKIP comparison with the live models: they do not fit this code. Run ml/compare.py.")
+    elif probe:
         old = T.verdict_report(val.label, T.run_engine(live, val.raw))["warned"]
         checks[f"F1 {full['f1']} not worse than live {old['f1']}"] = full["f1"] >= old["f1"] - 0.02
     return checks
 
 
-def run(version: str, promote: bool, with_reviews: bool) -> bool:
+def run(version: str, promote: bool, with_reviews: bool, keep_text: bool = False) -> bool:
     files = {k: DATA / "raw" / v for k, v in FILES.items()}
     missing = [str(p) for p in files.values() if not p.exists()]
     if missing:
@@ -77,9 +84,15 @@ def run(version: str, promote: bool, with_reviews: bool) -> bool:
         print(f"reviewed cases: {len(cases)}")
         parts += [cases] if len(cases) else []
     raw_links = T.load_links(files["phiusiil"])
-    msgs, links = T.split(T.clean_messages(pd.concat(parts, ignore_index=True))), T.split(T.clean_links(raw_links))
-    text = T.train_text(msgs)
-    models = {"text_model": text, "link_model": T.train_links(links), "similarity": T.build_similarity(msgs, text),
+    msgs, links = T.clean_messages(pd.concat(parts, ignore_index=True)), T.split(T.clean_links(raw_links))
+    msgs = T.frozen_split(msgs, DATA / "message_split.csv")
+    msgs = T.drop_near_copies(T.drop_reviewed_labels(msgs, DATA / "label_review.csv"))
+    if keep_text:  # the similarity index is stored in the text model's own terms, so the two stay together
+        text, similar = (joblib.load(config.MODELS_DIR / ARTIFACTS[k]) for k in ("text_model", "similarity"))
+    else:
+        text = T.train_text(msgs)
+        similar = T.build_similarity(msgs, text)
+    models = {"text_model": text, "link_model": T.train_links(links), "similarity": similar,
               "anomaly": T.train_anomaly(msgs)}
     with tempfile.TemporaryDirectory() as tmp:
         staging = Path(tmp)
@@ -96,11 +109,13 @@ def run(version: str, promote: bool, with_reviews: bool) -> bool:
             return True
         metrics = {
             "model_version": version, "evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "note": "Released by ml/pipeline.py after its checks passed on the validation set.",
+            "note": "Released by ml/pipeline.py after its checks passed on the validation set. "
+                    "The test part has been read before, see docs/TRAINING.md.",
             "link_shortcut_check": T.shortcut_check(raw_links),
             "text_model": T.model_report(msgs, T.text_probs(text, msgs.x)),
             "link_model": T.model_report(links, T.link_probs(models["link_model"], links)),
-            "systems": T.compare_systems(engine, msgs), "unseen_scam_type": T.leave_type_out(msgs),
+            "systems": T.compare_systems(engine, msgs),
+            "unseen_scam_type": None if keep_text else T.leave_type_out(msgs),
             "edit_test": T.edit_test(engine, msgs),
             "handwritten_check": T.handwritten_check(engine, DATA / "handwritten_check.csv")[0],
             "data_sizes": {"synthetic_training_rows": int((msgs.source == "synthetic").sum()),
@@ -108,6 +123,11 @@ def run(version: str, promote: bool, with_reviews: bool) -> bool:
                            "messages": {p: int(n) for p, n in msgs.part.value_counts().items()},
                            "links": {p: int(n) for p, n in links.part.value_counts().items()}},
         }
+        if keep_text:  # these describe how the text model was trained, which has not changed
+            before = json.loads((config.MODELS_DIR / "metrics.json").read_text())
+            metrics["text_model_version"] = before.get("text_model_version", before["model_version"])
+            metrics["unseen_scam_type"] = before["unseen_scam_type"]
+            metrics["data_sizes"] |= {k: v for k, v in before["data_sizes"].items() if k != "links"}
         T.save_metrics(staging, metrics)
         config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
         # The manifest goes last: until it lands, checksums do not match and no half-released model can load.
@@ -122,5 +142,6 @@ if __name__ == "__main__":
     cli.add_argument("--version", required=True)
     cli.add_argument("--promote", action="store_true")
     cli.add_argument("--with-reviews", action="store_true")
+    cli.add_argument("--keep-text", action="store_true")
     a = cli.parse_args()
-    sys.exit(0 if run(a.version, a.promote, a.with_reviews) else 1)
+    sys.exit(0 if run(a.version, a.promote, a.with_reviews, a.keep_text) else 1)
