@@ -68,6 +68,7 @@ jobs:
           for i in $(seq 40); do curl -sf localhost:3000/api/analyze -H 'content-type: application/json' \
             -d '{"text":"Your bKash account will be blocked. Send your PIN now http://bkash-verify.xyz/login"}' | grep -q '"verdict":"high_risk"'; done
           docker stats --no-stream live
+          echo "peak memory: $(( $(docker exec live cat /sys/fs/cgroup/memory.peak) / 1048576 )) MiB of 512"
           test "$(docker inspect -f '{{.State.OOMKilled}}' live)" = false
       - if: failure()
         run: docker logs live

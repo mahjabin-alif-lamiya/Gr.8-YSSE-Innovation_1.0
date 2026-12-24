@@ -117,8 +117,8 @@ Each version ran as a whole system with its own code. "Any warning" counts high 
 | financial scams dataset | 305 / 204 | 86.9% | 86.9% | 42.6% | 42.6% |
 | genuine Bangla SMS | 0 / 1,868 | - | - | 6.9% | 7.2% |
 | PhiUSIIL test domains | 2,000 / 2,000 | 32.7% | 43.8% | 2.4% | 2.0% |
-| OpenPhish, 25 December | 180 / 0 | 77.2% | 66.1% | - | - |
-| OpenPhish, domains never seen before | 43 / 0 | 41.9% | 55.8% | - | - |
+| OpenPhish, 25 December, full list | 180 / 0 | 77.2% | 66.1% | - | - |
+| OpenPhish, unseen-domain subset of that list | 43 / 0 | 41.9% | 55.8% | - | - |
 | ordinary names on free hosts (made up) | 0 / 1,600 | - | - | 50.0% | 5.0% |
 
 ![Recall](graphs/recall.svg)
@@ -134,8 +134,8 @@ Each version ran as a whole system with its own code. "Any warning" counts high 
 | financial scams dataset | 265 | 40 | 87 | 117 | 75.0% | 0.75 | 0.81 | 0.81 |
 | genuine Bangla SMS | 0 | 0 | 134 | 1734 | 92.8% | - | - | - |
 | PhiUSIIL test domains | 876 | 1124 | 40 | 1960 | 70.9% | 0.96 | 0.48 | 0.60 |
-| OpenPhish, 25 December | 119 | 61 | 0 | 0 | 66.1% | - | - | - |
-| OpenPhish, domains never seen before | 24 | 19 | 0 | 0 | 55.8% | - | - | - |
+| OpenPhish, 25 December, full list | 119 | 61 | 0 | 0 | 66.1% | - | - | - |
+| OpenPhish, unseen-domain subset of that list | 24 | 19 | 0 | 0 | 55.8% | - | - | - |
 | ordinary names on free hosts (made up) | 0 | 0 | 80 | 1520 | 95.0% | - | - | - |
 
 **By language, version 1.2.0**
@@ -153,11 +153,14 @@ Each version ran as a whole system with its own code. "Any warning" counts high 
 How to read this:
 
 - **Links improved.** On held-out domains recall rose from 33% to 44% with slightly fewer false alarms. More than half of phishing links are still missed by the address alone.
-- **Recall on the OpenPhish list fell from 77% to 66%.** Version 1.1.0 called every site on `pages.dev`, `vercel.app`, `netlify.app` and `r2.dev` dangerous, ordinary ones too. That caught many links in this list and would have accused every honest site there. The last row of the table shows the cost: 50% false alarms before, 5% now. On domains neither version had seen, recall rose from 42% to 56%, but that is only 43 links.
+- **Recall on the full OpenPhish list fell from 77.2% (139 of 180) to 66.1% (119 of 180).** Version 1.1.0 called every site on `pages.dev`, `vercel.app`, `netlify.app` and `r2.dev` dangerous, ordinary ones too. That caught many links in this list and would have accused every honest site there. The last row of the table shows the cost: 50% false alarms before, 5% now.
+- **Recall on the unseen-domain subset rose from 41.9% (18 of 43) to 55.8% (24 of 43).** This is a different result, not a second reading of the one above. The subset holds the links from the same list whose domain is in none of our link data. It is the fairer test of new domains, but 43 links is a small number. Quote each figure with its own count.
 - **The new English and Bangla scam dataset is hard for both versions:** 87 of 204 genuine messages got a warning. Nearly all were yellow, 4 were red. This is the most honest picture of the text model on messages from a new source.
 - **Banglish is not solved.** The Banglish row is Bangla test messages converted by a program, not messages people wrote. False alarms there are high.
 - Speed: 95% of 200 inputs finished within 12.8 ms (1.1.0: 17.4 ms), measured one after the other while the development Mac was busy with other work. Treat the two versions as equally fast.
-- Peak memory of the detectors rose from 180 MB to 270 MB, because of the letter patterns.
+- **Memory, whole application:** 260.9 MiB of the 512 MiB limit in GitHub Actions on 25 December 2026, read with `docker stats` right after four pages, the metrics call and 40 analyses. The container (Next.js, API and models, with SQLite) was started with `--memory 512m` and was not killed. Every CI run now also prints the peak.
+- **Memory, detectors alone:** peak rose from 180 MB to 270 MB on the development Mac, because of the letter patterns. This is a different measurement and says nothing about the 512 MB limit by itself.
+- **Not covered:** a long-running container, many users at once, and PostgreSQL in the same check. Watch the memory graph on Render after a deploy.
 
 **How often the test data was read.** The 1,002-message test part had already been read twice for earlier versions. The other sets were opened once, after the code was frozen, with the full 1.2.0 candidate. Keeping the old text model was decided from that reading, so the table above is the second reading for the released mix. Nothing was tuned on it. The "ordinary names" set was added after that first reading, to explain the fall on the OpenPhish list. The numbers for the full candidate are in `backend/ml/reports/1.2.0-candidate/`. Messages that nearly copy one we already had were removed first (6 and 46).
 
