@@ -35,7 +35,13 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
       const value = upstream.headers.get(name);
       if (value) out.set(name, value);
     }
-    for (const value of upstream.headers.getSetCookie()) out.append("Set-Cookie", value);
+    const setCookies = upstream.headers.getSetCookie();
+    if (setCookies.length) {
+      for (const value of setCookies) out.append("Set-Cookie", value);
+    } else {
+      const setCookie = upstream.headers.get("set-cookie");
+      if (setCookie) out.append("Set-Cookie", setCookie);
+    }
     return new Response(upstream.status === 204 ? null : await upstream.text(), { status: upstream.status, headers: out });
   } catch {
     return proxyError(502, "BACKEND_DOWN", "The analysis service cannot be reached.");
