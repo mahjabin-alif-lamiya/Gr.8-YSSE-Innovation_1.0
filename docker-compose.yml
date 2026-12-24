@@ -1,0 +1,28 @@
+# Set POSTGRES_PASSWORD, SESSION_SECRET, ADMIN_EMAIL and ADMIN_PASSWORD in a .env file next to this one.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_DB: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel"]
+      interval: 5s
+      retries: 10
+  api:
+    build: backend
+    environment:
+      DATABASE_URL: postgresql://sentinel:${POSTGRES_PASSWORD}@db:5432/sentinel
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      FEED_URL: ${FEED_URL:-}
+      PROXY_KEY: ${PROXY_KEY:-}
+    depends_on:
+      db: {condition: service_healthy}
+    # Local only: the browser must go through Next.js
+    ports: ["127.0.0.1:8000:8000"]
+volumes:
+  pgdata:

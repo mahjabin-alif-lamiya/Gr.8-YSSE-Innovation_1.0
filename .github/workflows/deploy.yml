@@ -1,0 +1,50 @@
+# Every push to a live branch: run all checks, then update the live site. A failed check leaves the live site as it is.
+name: Deploy
+on:
+  push:
+    branches: [main, feature/backend]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+env:
+  LIVE_URL: https://sentinelai-bd.onrender.com
+jobs:
+  backend:
+    uses: ./.github/workflows/backend.yml
+  frontend:
+    uses: ./.github/workflows/frontend.yml
+  deploy:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false}
+      - name: Send this commit to the repository that Render deploys from
+        env:
+          DEPLOY_KEY: ${{ secrets.LIVE_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/live && chmod 600 ~/.ssh/live
+          curl -sf https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
+          GIT_SSH_COMMAND='ssh -i ~/.ssh/live -o IdentitiesOnly=yes' git push --force git@github.com:reazulzishan/sentinelai-live.git HEAD:refs/heads/main
+          rm ~/.ssh/live
+      - name: Wait until the live site runs this commit
+        run: |
+          for i in $(seq 100); do
+            now=$(curl -s -m 60 "$LIVE_URL/api/health" | jq -r .commit 2>/dev/null || true)
+            [ "$now" = "$GITHUB_SHA" ] && exit 0
+            sleep 15
+          done
+          echo "::error::The live site still runs '$now'"; exit 1
+      - name: Check the live site
+        run: |
+          curl -sf "$LIVE_URL/api/health" | tee /dev/stderr | grep -q '"status":"ok"'
+          for p in / /attack-lab /performance /admin; do curl -sf -o /dev/null "$LIVE_URL$p"; done
+          check() { curl -sf "$LIVE_URL/api/analyze" -H 'content-type: application/json' -d "{\"text\":\"$1\",\"save\":false}" | grep -q "\"verdict\":\"$2\""; }
+          check 'Your OTP is 482913. Do not share it with anyone.' low_risk
+          check 'আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে। এখনই OTP দিন: bkash-verify.example' high_risk
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE_URL/api/stats")" = 401

@@ -1,2 +1,14 @@
 "use client";
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) { return <main className="container"><section className="card"><h1>Something went wrong</h1><button onClick={reset}>Try again</button></section></main>; }
+
+import { useLanguage } from "@/components/providers/language-provider";
+import { Button } from "@/components/ui/button";
+
+export default function Error({ retry }: { error: unknown; retry: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">{t("পাতাটি দেখানো যায়নি", "This page could not be shown")}</h1>
+      <Button onClick={() => retry()}>{t("আবার চেষ্টা করুন", "Try again")}</Button>
+    </div>
+  );
+}
