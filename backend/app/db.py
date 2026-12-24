@@ -4,7 +4,7 @@ import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, create_engine, delete, select
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, create_engine, delete, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from . import config
@@ -71,6 +71,9 @@ class Indicator(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
 
 
+CLEARED = "cleared"  # Indicator.source of a host an administrator removed, so the feed does not bring it back
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
@@ -89,9 +92,23 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
-_args = {"connect_timeout": 5} if config.DATABASE_URL.startswith("postgresql") else {}
+POSTGRES = config.DATABASE_URL.startswith("postgresql")
+# Supabase's pooler hands each transaction to another connection, where a prepared statement does not exist.
+_args = {"connect_timeout": 5, "prepare_threshold": None} if POSTGRES else {}
 engine = create_engine(config.DATABASE_URL, pool_pre_ping=True, connect_args=_args)
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
+
+
+def create_tables() -> None:
+    Base.metadata.create_all(engine)
+    if POSTGRES:
+        # Supabase serves every table in "public" over HTTP to anyone with the public key. Row level security with no
+        # policy closes that door. This service owns the tables, so it is not affected.
+        with engine.begin() as con:
+            for table in Base.metadata.sorted_tables:
+                off = con.scalar(text("select not relrowsecurity from pg_class where oid = to_regclass(:t)"), {"t": table.name})
+                if off:
+                    con.execute(text(f'alter table "{table.name}" enable row level security'))
 
 
 def purge_old(db: Session) -> None:
@@ -110,6 +127,8 @@ def import_feed(db: Session, lines: list[str], source: str) -> int:
     known = {i.value: i for i in db.scalars(select(Indicator))}
     expires = now() + timedelta(days=config.INDICATOR_DAYS)
     for host in hosts:
+        if host in known and known[host].source == CLEARED:
+            continue  # an administrator said this one is genuine
         if host in known:
             known[host].expires_at = max(expires, known[host].expires_at)
         else:
@@ -126,4 +145,5 @@ def import_blocklist_file(db: Session) -> int:
 def blocked_hosts(db: Session, hosts: list[str]) -> set[str]:
     if not hosts:
         return set()
-    return set(db.scalars(select(Indicator.value).where(Indicator.value.in_(hosts), Indicator.expires_at > now())))
+    return set(db.scalars(select(Indicator.value).where(Indicator.value.in_(hosts), Indicator.expires_at > now(),
+                                                       Indicator.source != CLEARED)))

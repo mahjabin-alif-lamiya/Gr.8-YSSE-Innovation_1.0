@@ -173,7 +173,7 @@ def is_official(link: Link) -> bool:
 def blockable(link: Link) -> bool:
     """May this host go on the threat list without blocking innocent pages?"""
     shared = link.registered in SHORTENERS or link.registered in SHARED_HOSTS
-    return not (is_official(link) or shared or link.host == "" or link.host in FREE_HOSTING) and len(link.host) <= 255
+    return not (is_official(link) or shared or link.host == "" or link.host in FREE_HOSTING)
 
 
 def brand_in_host(link: Link) -> tuple[str, bool] | None:
@@ -194,7 +194,7 @@ def brand_in_host(link: Link) -> tuple[str, bool] | None:
 def check_link(link: Link, text: str = "") -> list[dict]:
     if is_official(link) and not link.non_ascii:
         return [reason("OFFICIAL_DOMAIN", "medium", link.registered, "lowers")]
-    out = []
+    out = [reason("DISGUISED_ADDRESS", "strong", link.host)] if link.disguised else []
     host = link.host
     if link.is_ip:
         out.append(reason("IP_ADDRESS_LINK", "strong", host))

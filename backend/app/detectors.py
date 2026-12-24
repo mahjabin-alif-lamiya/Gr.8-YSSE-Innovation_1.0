@@ -255,7 +255,13 @@ class Engine:
         if wording_only:
             conflict = True
             reasons.append(reason("NO_REQUEST_FOUND", "medium", direction="lowers"))
-        if not blocklisted and (conflict or only_short or (odd and score < LOW)):
+        # A lone phone number or a word or two: the text model has nothing to read, whatever number it gives.
+        words = sum(any(c.isalpha() for c in w) for w in re.sub(r"<[A-Z]+>", " ", text).split())
+        too_short = verdict != "low_risk" and not links and p_rules_msg is None and words < 3
+        if too_short:
+            reasons = [r for r in reasons if r["code"] != "NO_REQUEST_FOUND"]
+            reasons.append(reason("TOO_SHORT", "medium", direction="neutral", source="rules"))
+        if not blocklisted and (conflict or only_short or too_short or (odd and score < LOW)):
             verdict = "needs_review"
         if verdict == "low_risk":
             scam_type = "none"

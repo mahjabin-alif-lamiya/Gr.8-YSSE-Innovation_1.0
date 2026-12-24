@@ -1,8 +1,9 @@
 name: Frontend
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: ["feature/**", "!feature/backend"] # deploy.yml runs these checks for the live branches
   pull_request:
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

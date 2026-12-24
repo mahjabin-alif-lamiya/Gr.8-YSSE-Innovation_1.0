@@ -9,7 +9,7 @@ import logging
 import urllib.request
 
 from . import config
-from .db import Base, SessionLocal, engine, import_feed
+from .db import SessionLocal, create_tables, import_feed
 
 log = logging.getLogger("sentinel.feed")
 DEFAULT_URL = "https://openphish.com/feed.txt"
@@ -30,13 +30,15 @@ def refresh(url: str) -> int:
 
 async def refresh_forever(url: str) -> None:
     while True:
+        wait = config.FEED_HOURS * 3600
         try:
             log.info("Threat feed: %d hosts", await asyncio.to_thread(refresh, url))
         except Exception as exc:  # a dead feed must never stop the API
             log.warning("Threat feed not refreshed: %s", exc)
-        await asyncio.sleep(config.FEED_HOURS * 3600)
+            wait = 300
+        await asyncio.sleep(wait)
 
 
 if __name__ == "__main__":
-    Base.metadata.create_all(engine)
+    create_tables()
     print(refresh(config.FEED_URL or DEFAULT_URL), "hosts imported")

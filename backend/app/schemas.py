@@ -1,14 +1,21 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 from .preprocess import MAX_CHARS
 
 Verdict = Literal["low_risk", "suspicious", "high_risk", "needs_review"]
 Strength = Literal["strong", "medium", "weak"]
+
+
+def _no_control(v: str) -> str:
+    return "".join(c for c in v if c >= " " or c in "\n\t")  # PostgreSQL cannot store NUL
+
+
+Text = Annotated[str, AfterValidator(_no_control)]
 
 
 class AnalyzeRequest(BaseModel):
@@ -68,19 +75,19 @@ class AnalyzeResponse(BaseModel):
 
 
 class ReportRequest(BaseModel):
-    analysis_id: str = Field(max_length=32)
+    analysis_id: Text = Field(max_length=32)
     reason: Literal["scam", "false_alarm", "missed_scam", "other"]
-    comment: str = Field(default="", max_length=1000)
+    comment: Text = Field(default="", max_length=1000)
 
 
 class LoginRequest(BaseModel):
-    email: str = Field(max_length=255)
+    email: Text = Field(max_length=255)
     password: str = Field(max_length=200)
 
 
 class AlertUpdate(BaseModel):
     decision: Literal["confirmed_scam", "false_alarm", "unclear"]
-    note: str = Field(default="", max_length=2000)
+    note: Text = Field(default="", max_length=2000)
 
 
 class AlertOut(BaseModel):

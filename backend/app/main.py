@@ -8,16 +8,18 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import timedelta
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import config
-from .db import (Alert, Analysis, AuditLog, Base, Indicator, Report, SessionLocal, User, blocked_hosts, engine,
+from .db import (CLEARED, Alert, Analysis, AuditLog, Indicator, Report, SessionLocal, User, blocked_hosts, create_tables,
                  import_blocklist_file, now, purge_old)
 from .detectors import Engine, ModelsUnavailable
 from .feed import refresh_forever
@@ -30,27 +32,43 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 log = logging.getLogger("sentinel")
 
 
+def _prepare_database() -> bool:
+    try:
+        create_tables()
+        with SessionLocal.begin() as db:
+            log.info("Blocklist entries imported: %d", import_blocklist_file(db))
+            if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
+                user = db.scalar(select(User).where(User.email == config.ADMIN_EMAIL))
+                if not user:
+                    db.add(User(email=config.ADMIN_EMAIL, password_hash=hash_password(config.ADMIN_PASSWORD)))
+                elif not verify_password(user.password_hash, config.ADMIN_PASSWORD):  # the setting was changed
+                    user.password_hash = hash_password(config.ADMIN_PASSWORD)
+            elif not db.scalar(select(User)):
+                log.warning("No administrator exists. Set ADMIN_EMAIL and ADMIN_PASSWORD.")
+        return True
+    except SQLAlchemyError as exc:
+        log.error("Database unavailable at startup (%s): analysis still works, nothing is saved", type(exc).__name__)
+        return False
+
+
+async def _background(database_ready: bool) -> None:
+    while not database_ready:  # a sleeping or restarting database must not need an API restart
+        await asyncio.sleep(config.DB_RETRY_SECONDS)
+        database_ready = await asyncio.to_thread(_prepare_database)
+    if config.FEED_URL:
+        await refresh_forever(config.FEED_URL)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.engine = Engine(config.MODELS_DIR)
     app.state.purged_on = None
-    try:
-        Base.metadata.create_all(engine)
-        with SessionLocal.begin() as db:
-            log.info("Blocklist entries imported: %d", import_blocklist_file(db))
-            if config.ADMIN_EMAIL and config.ADMIN_PASSWORD:
-                if not db.scalar(select(User).where(User.email == config.ADMIN_EMAIL)):
-                    db.add(User(email=config.ADMIN_EMAIL, password_hash=hash_password(config.ADMIN_PASSWORD)))
-            elif not db.scalar(select(User)):
-                log.warning("No administrator exists. Set ADMIN_EMAIL and ADMIN_PASSWORD.")
-    except SQLAlchemyError:
-        log.exception("Database unavailable at startup: analysis still works, nothing is saved")
+    ready = _prepare_database()
     if not config.SESSION_SECRET:
         log.warning("SESSION_SECRET is not set: administrators are signed out at every restart")
-    task = asyncio.create_task(refresh_forever(config.FEED_URL)) if config.FEED_URL else None
+    task = asyncio.create_task(_background(ready))
     yield
-    if task:
-        task.cancel()
+    task.cancel()
 
 
 app = FastAPI(title="SentinelAI API", version="1.0.0", lifespan=lifespan)
@@ -65,7 +83,7 @@ async def guard_and_log(request: Request, call_next):
     length = request.headers.get("content-length", "0")
     if request.method in ("POST", "PATCH") and "content-length" not in request.headers:
         response = _error(411, "LENGTH_REQUIRED", "Send a Content-Length header.")
-    elif not length.isdigit() or int(length) > config.MAX_BODY_BYTES:
+    elif not length.isdecimal() or int(length) > config.MAX_BODY_BYTES:
         response = _error(413, "TOO_LARGE", "The request is too large.")
     else:
         response = await call_next(request)
@@ -83,9 +101,10 @@ def _error(status: int, code: str, message: str, headers=None) -> JSONResponse:
     return JSONResponse({"error": {"code": code, "message": message}}, status, headers=headers)
 
 
-@app.exception_handler(HTTPException)
-async def http_error(_: Request, exc: HTTPException):
-    d = exc.detail if isinstance(exc.detail, dict) else {"code": "ERROR", "message": str(exc.detail)}
+@app.exception_handler(StarletteHTTPException)  # also covers unknown addresses and methods
+async def http_error(_: Request, exc: StarletteHTTPException):
+    code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "ERROR")
+    d = exc.detail if isinstance(exc.detail, dict) else {"code": code, "message": str(exc.detail)}
     return _error(exc.status_code, d["code"], d["message"], exc.headers)
 
 
@@ -101,6 +120,11 @@ async def invalid_input(_: Request, exc: RequestValidationError):
 async def database_error(_: Request, exc: SQLAlchemyError):
     log.error("Database error: %s", type(exc).__name__)
     return _error(503, "DATABASE_UNAVAILABLE", "The database is not available. Try again shortly.")
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(_: Request, exc: Exception):
+    return _error(500, "ERROR", "Something went wrong.")
 
 
 @app.exception_handler(ModelsUnavailable)
@@ -161,13 +185,16 @@ def analyze(body: AnalyzeRequest):
 def create_report(body: ReportRequest):
     """A report opens a case for a person. It never changes a score or a model."""
     with SessionLocal.begin() as db:
-        if not db.get(Analysis, body.analysis_id):
+        # The lock makes two reports at the same moment share one case.
+        if not db.get(Analysis, body.analysis_id, with_for_update=True):
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "That analysis does not exist or has expired."})
         report = Report(analysis_id=body.analysis_id, reason=body.reason, comment_masked=prepare(body.comment).text)
         db.add(report)
         alert = db.scalar(select(Alert).where(Alert.analysis_id == body.analysis_id))
         if not alert:
             db.add(Alert(analysis_id=body.analysis_id))
+        elif alert.status == "resolved":  # new evidence needs a second look; the old decision and note stay visible
+            alert.status, alert.resolved_at = "open", None
         db.flush()
         return {"id": report.id}
 
@@ -235,13 +262,14 @@ _report_count = select(func.count(Report.id)).where(Report.analysis_id == Analys
 
 
 @app.get("/api/v1/alerts", response_model=list[AlertOut], dependencies=[Depends(require_admin)])
-def list_alerts(status: str = "open", limit: int = 50, offset: int = 0):
+def list_alerts(status: Literal["open", "resolved", "all"] = "open", limit: int = 50,
+                offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0):
     q = select(Alert, Analysis, _report_count).join(Analysis, Alert.analysis_id == Analysis.id)
     if status != "all":
         q = q.where(Alert.status == status)
     q = q.order_by(case((Analysis.verdict == "needs_review", 0), else_=1), Alert.created_at.desc())
     with SessionLocal() as db:
-        return [_alert_out(*row) for row in db.execute(q.limit(max(1, min(limit, 100))).offset(max(0, offset)))]
+        return [_alert_out(*row) for row in db.execute(q.limit(max(1, min(limit, 100))).offset(offset))]
 
 
 def _learn_from_decision(db, analysis: Analysis, decision: str, user: User) -> None:
@@ -254,13 +282,16 @@ def _learn_from_decision(db, analysis: Analysis, decision: str, user: User) -> N
         expires = now() + timedelta(days=config.INDICATOR_DAYS)
         if found:
             found.expires_at = expires
+            if found.source == CLEARED:
+                found.source = "admin"
         else:
             db.add(Indicator(value=host, source="admin", expires_at=expires))
         db.add(AuditLog(user_id=user.id, action="indicator_added", target_id=host[:64]))
     elif decision == "false_alarm":
         for _, link in links:
-            for found in db.scalars(select(Indicator).where(Indicator.value.in_([link.host, link.registered]))):
-                db.delete(found)
+            for found in db.scalars(select(Indicator).where(Indicator.value.in_([link.host, link.registered]),
+                                                            Indicator.source != CLEARED)):
+                found.source, found.expires_at = CLEARED, now() + timedelta(days=config.INDICATOR_DAYS)
                 db.add(AuditLog(user_id=user.id, action="indicator_removed", target_id=link.host[:64]))
 
 
@@ -299,5 +330,6 @@ def stats(days: int = 30):
             "by_scam_type": {k: n for k, n in count_by(Analysis.scam_type) if k != "none"},
             "by_day": [{"date": d, **v} for d, v in sorted(by_day.items())],
             "open_alerts": db.scalar(select(func.count(Alert.id)).where(Alert.status == "open")),
-            "blocklist_size": db.scalar(select(func.count(Indicator.id)).where(Indicator.expires_at > now())),
+            "blocklist_size": db.scalar(select(func.count(Indicator.id)).where(Indicator.expires_at > now(),
+                                                                                   Indicator.source != CLEARED)),
         }

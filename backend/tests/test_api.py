@@ -205,3 +205,80 @@ def test_forwarded_ip_needs_the_proxy_key(client):
                            headers={"x-forwarded-for": ip, **extra}).status_code
     assert [login(f"10.0.0.{i}") for i in range(6)][-1] == 429, "a forged IP must not reset the limit"
     assert login("10.1.1.1", **{"x-proxy-key": "proxy-test"}) == 401
+
+
+def test_control_characters_never_break_saving(admin):
+    r = analyze(admin, SCAM.replace(" ", " \x00\x07", 1))
+    assert r["saved"] and "\x00" not in r["masked_text"] and "\x07" not in r["masked_text"]
+    assert admin.post("/api/v1/reports", json={"analysis_id": r["id"], "reason": "scam", "comment": "a\x00b"}).status_code == 201
+    assert admin.post("/api/v1/reports", json={"analysis_id": "\x00", "reason": "scam"}).status_code == 404
+    assert admin.post("/api/v1/auth/login", json={"email": "a\x00", "password": "b"}).status_code == 401
+    done = admin.patch(f"/api/v1/alerts/{_case_for(admin, r['id'])['id']}", json={"decision": "unclear", "note": "x\x00y"})
+    assert done.status_code == 200 and done.json()["note"] == "xy"
+
+
+def test_bad_queries_and_addresses_get_the_common_error(admin):
+    for url, status in (("/api/v1/alerts?offset=99999999999999999999", 422), ("/api/v1/alerts?status=%00", 422),
+                        ("/api/v1/alerts?offset=-1", 422), ("/nope", 404), ("/api/v1/analyze", 405)):
+        r = admin.get(url)
+        assert r.status_code == status and set(r.json()["error"]) == {"code", "message"}
+
+
+def test_new_report_reopens_a_resolved_case(admin):
+    r = analyze(admin, SCAM)
+    case = _case_for(admin, r["id"])
+    admin.patch(f"/api/v1/alerts/{case['id']}", json={"decision": "false_alarm"})
+    admin.post("/api/v1/reports", json={"analysis_id": r["id"], "reason": "scam"})
+    again = _case_for(admin, r["id"])
+    assert again["status"] == "open" and again["decision"] == "false_alarm"
+
+
+def test_feed_does_not_undo_an_administrator(admin):
+    from app.db import SessionLocal, import_feed
+    site = "https://cleared-by-hand.com/x"
+    with SessionLocal.begin() as db:
+        import_feed(db, [site], "feed")
+    before = admin.get("/api/v1/stats").json()["blocklist_size"]
+    r = analyze(admin, site)
+    assert "KNOWN_BAD_LINK" in {x["code"] for x in r["reasons"]}
+    admin.patch(f"/api/v1/alerts/{_case_for(admin, r['id'])['id']}", json={"decision": "false_alarm"})
+    with SessionLocal.begin() as db:
+        import_feed(db, [site], "feed")
+    assert "KNOWN_BAD_LINK" not in {x["code"] for x in analyze(admin, site)["reasons"]}
+    assert admin.get("/api/v1/stats").json()["blocklist_size"] == before - 1
+
+
+def test_changed_admin_password_takes_effect(client, monkeypatch):
+    from app import config, main
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "another-test-value")
+    assert main._prepare_database()
+    ok = client.post("/api/v1/auth/login", json={"email": "admin@example.test", "password": "another-test-value"})
+    monkeypatch.undo()
+    assert main._prepare_database() and ok.status_code == 200
+
+
+def test_tables_appear_once_a_late_database_is_back(models_dir, monkeypatch):
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app import config, main
+    real, calls = main._prepare_database, []
+    monkeypatch.setattr(config, "DB_RETRY_SECONDS", 0.01)
+    monkeypatch.setattr(main, "_prepare_database", lambda: calls.append(1) or (len(calls) > 2 and real()))
+    with TestClient(main.app):
+        time.sleep(0.5)
+    assert len(calls) == 3
+
+
+def test_postgres_tables_are_closed_to_the_public_api(client):
+    import pytest
+    from sqlalchemy import text
+
+    from app.db import POSTGRES, SessionLocal
+    if not POSTGRES:
+        pytest.skip("PostgreSQL only")
+    with SessionLocal() as db:
+        open_tables = db.scalars(text("select relname from pg_class where relkind = 'r' and not relrowsecurity "
+                                      "and relnamespace = 'public'::regnamespace")).all()
+    assert open_tables == []

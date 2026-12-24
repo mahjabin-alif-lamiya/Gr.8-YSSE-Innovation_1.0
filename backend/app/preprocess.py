@@ -20,6 +20,8 @@ RESERVED_TLDS = {"example", "test", "invalid", "localhost"}
 
 _BN_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _INVISIBLE = re.compile("[\u200b\u2060\ufeff\u00ad\u180e\u202a-\u202e\u2066-\u2069]")
+# Invisible control characters. PostgreSQL also refuses to store NUL. Tab and line breaks stay.
+_CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _JOINERS = re.compile("[\u200c\u200d]")
 _BENGALI = re.compile("[\u0980-\u09ff]")
 _HYPHENS = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe63\uff0d]")
@@ -36,6 +38,8 @@ CONFUSABLES = str.maketrans({
 LETTER_FOLD = {k: v for k, v in CONFUSABLES.items() if chr(k).isalpha()}
 LETTER_FOLD |= {ord(chr(k).upper()): v.upper() for k, v in LETTER_FOLD.items() if len(chr(k).upper()) == 1}
 
+# "http://bkash.com@evil.com" opens evil.com. The part before @ is a disguise, not an email address.
+USERINFO_RE = re.compile(r"((?:https?|hxxps?)://)([^\s/@?#]*)@", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 URL_RE = re.compile(
     r"(?:(?:https?://|hxxps?://)[^\s<>\"']+)"
@@ -66,6 +70,7 @@ class Link:
     is_ip: bool = False
     punycode: bool = False
     non_ascii: bool = False
+    disguised: bool = False  # had a "name@" part in front of the real host
 
     @property
     def defanged(self) -> str:
@@ -81,7 +86,7 @@ class Prepared:
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
-    text = _INVISIBLE.sub("", text)
+    text = _CONTROL.sub("", _INVISIBLE.sub("", text))
     text = _HYPHENS.sub("-", text)
 
     # Keep ZWJ/ZWNJ only between two Bangla letters, where they change spelling.
@@ -116,9 +121,10 @@ def parse_link(raw: str) -> Link | None:
     s = re.sub(r"^hxxp", "http", raw, flags=re.IGNORECASE)
     s = re.sub(r"^[a-z][a-z0-9+.-]*://", "", s, flags=re.IGNORECASE)
     host, _, rest = s.partition("/")
-    host = host.split("@")[-1].split(":")[0].lower().strip(".")
+    _, at, host = host.rpartition("@")
+    host = host.split(":")[0].lower().strip(".")
     path = ("/" + rest) if rest else ""
-    if not host:
+    if not host or len(host) > 253:  # longer names cannot exist in DNS
         return None
     punycode = "xn--" in host
     if punycode:
@@ -128,14 +134,14 @@ def parse_link(raw: str) -> Link | None:
             pass
     try:
         ipaddress.ip_address(host)
-        return Link(raw, host, "", host, "", host, path, is_ip=True)
+        return Link(raw, host, "", host, "", host, path, is_ip=True, disguised=bool(at))
     except ValueError:
         pass
     sub, dom, suf = split_host(host)
     if not suf:
         return None  # "e.g", "Mr.Rahim" and other words with a dot
     return Link(raw, host, sub, dom, suf, f"{dom}.{suf}", path,
-                punycode=punycode, non_ascii=not host.isascii())
+                punycode=punycode, non_ascii=not host.isascii(), disguised=bool(at))
 
 
 def mask(text: str) -> tuple[str, dict[str, int]]:
@@ -163,10 +169,12 @@ def prepare(text: str) -> Prepared:
     """Normalise, mask emails, extract links, then mask numbers. Only `Prepared.text` may be stored."""
     text = normalize(text).translate(_BN_DIGITS)
     counts: dict[str, int] = {}
-    n_mail = len(EMAIL_RE.findall(text))
+    # Keep the disguise visible, drop any password in it, and hide its @ from the email mask.
+    text = USERINFO_RE.sub(lambda m: m.group(1) + m.group(2).split(":")[0] + "\0", text)
+    text, n_mail = EMAIL_RE.subn("<EMAIL>", text)
+    text = text.replace("\0", "@")
     if n_mail:
         counts["EMAIL"] = n_mail
-        text = EMAIL_RE.sub("<EMAIL>", text)
 
     links: list[Link] = []
     seen: set[str] = set()

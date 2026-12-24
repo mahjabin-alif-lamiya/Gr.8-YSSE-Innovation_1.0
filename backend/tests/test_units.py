@@ -115,3 +115,12 @@ def test_explanation_adds_up_to_the_model_score(models_dir):
 def test_manifest_lists_every_file(models_dir):
     assert set(json.loads((models_dir / "manifest.json").read_text())["files"]) == {
         "text.joblib", "link.joblib", "similarity.joblib", "anomaly.joblib"}
+
+
+def test_name_before_at_sign_is_a_disguise_not_an_email():
+    from app.preprocess import prepare
+    from app.rules import check_link
+    p = prepare("Verify http://www.bkash.com@evil-site.xyz/login or mail me@site.com, http://u:hunter22@evil.com")
+    assert [x.host for x in p.links] == ["evil-site.xyz", "evil.com"]
+    assert p.text.count("<EMAIL>") == 1 and "hunter22" not in p.text
+    assert "DISGUISED_ADDRESS" in {r["code"] for r in check_link(p.links[0])}

@@ -1,10 +1,11 @@
 name: Backend
 on:
   push:
-    branches: [main, "feature/**"]
-    paths: ["backend/**", "docker-compose.yml", ".github/workflows/backend.yml"]
+    branches: ["feature/**", "!feature/backend"] # deploy.yml runs these checks for the live branches
+    paths: ["backend/**", "docker-compose.yml", Dockerfile, start.sh, ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend/**", "docker-compose.yml", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "docker-compose.yml", Dockerfile, start.sh, ".github/workflows/backend.yml"]
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,3 +53,21 @@ jobs:
             -d '{"text":"Your OTP is 482913. Do not share it with anyone."}' | grep '"verdict":"low_risk"'
       - if: failure()
         run: docker logs api
+  live-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sentinel-live .
+      - name: The live container must work inside the free plan's 512 MB
+        run: |
+          docker run -d --name live --memory 512m --memory-swap 512m -p 3000:3000 -e DATABASE_URL=sqlite:////tmp/s.db -e SESSION_SECRET=ci sentinel-live
+          for i in $(seq 60); do curl -sf localhost:3000/api/health && break; sleep 1; done
+          curl -sf localhost:3000/api/health | grep '"status":"ok"'
+          for p in / /attack-lab /performance /admin /api/metrics; do curl -sf -o /dev/null "localhost:3000$p"; done
+          for i in $(seq 40); do curl -sf localhost:3000/api/analyze -H 'content-type: application/json' \
+            -d '{"text":"Your bKash account will be blocked. Send your PIN now http://bkash-verify.xyz/login"}' | grep -q '"verdict":"high_risk"'; done
+          docker stats --no-stream live
+          test "$(docker inspect -f '{{.State.OOMKilled}}' live)" = false
+      - if: failure()
+        run: docker logs live

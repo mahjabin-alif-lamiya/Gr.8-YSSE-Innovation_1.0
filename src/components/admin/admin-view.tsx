@@ -9,19 +9,20 @@ import { CaseQueue } from "./case-queue";
 import { LoginForm } from "./login-form";
 import { Trends } from "./trends";
 
-type Loaded = { stats: Stats; alerts: AlertCase[] };
+type Status = "open" | "resolved";
+type Loaded = { status: Status; stats: Stats; alerts: AlertCase[] };
 
 export function AdminView() {
   const { t, errorText } = useLanguage();
   const [user, setUser] = useState<string | null | undefined>(undefined);
-  const [status, setStatus] = useState<"open" | "resolved">("open");
+  const [status, setStatus] = useState<Status>("open");
   const [data, setData] = useState<Loaded>();
   const [error, setError] = useState<unknown>();
 
   const load = useCallback(async () => {
     try {
       const [stats, alerts] = await Promise.all([api.stats(), api.alerts(status)]);
-      setData({ stats, alerts });
+      setData({ status, stats, alerts });
       setError(undefined);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setUser(null);
@@ -49,6 +50,8 @@ export function AdminView() {
     return () => { clearTimeout(first); clearInterval(timer); };
   }, [user, load]);
 
+  // A slow answer for the other tab must never appear under this one.
+  const alerts = data?.status === status ? data.alerts : undefined;
   if (user === null) return <LoginForm onDone={setUser} />;
   return (
     <div className="space-y-10">
@@ -72,7 +75,7 @@ export function AdminView() {
       {!data && error === undefined && <p aria-live="polite">{t("লোড হচ্ছে", "Loading")}</p>}
       {data && (
         <>
-          <CaseQueue alerts={data.alerts} openCount={data.stats.open_alerts} status={status} onStatus={setStatus} onChanged={load} />
+          <CaseQueue alerts={alerts} openCount={data.stats.open_alerts} status={status} onStatus={setStatus} onChanged={load} />
           <Trends stats={data.stats} />
         </>
       )}

@@ -62,6 +62,7 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 ## Learning from decisions
 
 - **Scam** adds the riskiest link's host to the threat list at once, for 30 days. Shared hosts such as `t.me`, short links and official domains are never added.
+- **Genuine** takes the host off the list, and the feed cannot bring it back for 30 days.
 - **Genuine** removes the message's hosts from the list.
 - Decisions reach the models only through `python -m ml.pipeline --with-reviews`, which has a quality gate.
 - Set `FEED_URL` to refresh the OpenPhish feed every 12 hours, or run `python -m app.feed` once.

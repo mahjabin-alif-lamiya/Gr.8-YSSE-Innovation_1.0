@@ -35,6 +35,7 @@ COOKIE_SECURE = _flag("COOKIE_SECURE")
 PROXY_KEY = os.getenv("PROXY_KEY", "")
 FEED_URL = os.getenv("FEED_URL", "")  # empty: no outgoing requests at all
 FEED_HOURS = 12
+DB_RETRY_SECONDS = 30
 MAX_BODY_BYTES = 64 * 1024
 RETENTION_DAYS = 30
 INDICATOR_DAYS = 30

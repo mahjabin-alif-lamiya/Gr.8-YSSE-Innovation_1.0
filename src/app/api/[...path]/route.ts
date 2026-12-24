@@ -20,7 +20,9 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
   if (cookie) headers.set("Cookie", `sentinel_session=${cookie.value}`);
   if (process.env.BACKEND_PROXY_KEY) {
     headers.set("X-Proxy-Key", process.env.BACKEND_PROXY_KEY);
-    headers.set("X-Forwarded-For", request.headers.get("x-forwarded-for") ?? "");
+    // Behind a CDN the last forwarded entry is the CDN itself. CLIENT_IP_HEADER names the header the CDN sets.
+    const named = process.env.CLIENT_IP_HEADER && request.headers.get(process.env.CLIENT_IP_HEADER);
+    headers.set("X-Forwarded-For", named || (request.headers.get("x-forwarded-for") ?? ""));
   }
   let body: string | undefined;
   if (request.method !== "GET") {

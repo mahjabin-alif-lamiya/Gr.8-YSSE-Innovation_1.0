@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/.env*
+**/*.db
+**/.pytest_cache
+backend/ml
+backend/tests
+docs

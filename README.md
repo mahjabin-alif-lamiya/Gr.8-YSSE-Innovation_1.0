@@ -54,8 +54,21 @@ Use focused branches such as `feature/frontend` or `feature/backend`. Pull befor
 
 ## Deploy
 
-- **Frontend:** import the repository into Vercel. Set `BACKEND_URL` and `BACKEND_PROXY_KEY`.
-- **Backend:** build `backend/Dockerfile`, or run `docker compose up` for the API with PostgreSQL. Set the variables in `backend/.env.example`, with `COOKIE_SECURE=true`.
+Live site: https://sentinelai-bd.onrender.com
+
+Every push to `main` or `feature/backend` starts `.github/workflows/deploy.yml`:
+
+1. It runs all backend and frontend checks. If one fails, the live site stays as it is.
+2. It sends the commit to the private repository `reazulzishan/sentinelai-live`, which Render builds from (`Dockerfile`, `render.yaml`).
+3. It waits until the live site runs that commit, then tests the live pages and two messages.
+
+The container holds Next.js and the API. Only Next.js is public. Data is in PostgreSQL. To use Supabase, set `DATABASE_URL` in Render to the project's connection string. Row level security is turned on for every table at startup, so the public Supabase key cannot read them.
+
+The admin password is `ADMIN_PASSWORD` on the service's Environment page in Render. Changing it there changes the login at the next restart.
+
+Limits of the free plan: the site sleeps after 15 minutes without visitors and the next visit takes a minute or more, and the free database expires 30 days after it was created.
+
+To run it elsewhere, use `docker compose up` for the API with PostgreSQL, or build the root `Dockerfile` and set the variables in `backend/.env.example`.
 
 ## Disclosure
 

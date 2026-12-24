@@ -15,7 +15,7 @@ import { api } from "@/lib/api";
 import type { AlertCase, Decision } from "@/schemas/api";
 
 type Props = {
-  alerts: AlertCase[];
+  alerts?: AlertCase[]; // undefined while loading
   openCount: number;
   status: "open" | "resolved";
   onStatus: (s: "open" | "resolved") => void;
@@ -45,7 +45,9 @@ export function CaseQueue({ alerts, openCount, status, onStatus, onChanged }: Pr
           {t("যেগুলোতে পরীক্ষাগুলো একমত হয়নি, সেগুলো আগে।", "Cases where the checks disagree come first.")}
         </p>
       </div>
-      {alerts.length === 0 ? (
+      {!alerts ? (
+        <p aria-live="polite" className="rounded-lg border bg-card p-6 text-muted-foreground">{t("লোড হচ্ছে", "Loading")}</p>
+      ) : alerts.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-muted-foreground">
           {status === "open"
             ? t("কোনো কেস বাকি নেই। ঝুঁকিপূর্ণ বার্তা এলে এখানে দেখাবে।", "No open cases. Risky messages will appear here.")
@@ -77,7 +79,7 @@ export function CaseQueue({ alerts, openCount, status, onStatus, onChanged }: Pr
                   </TableCell>
                   <TableCell>{a.analysis.scam_type === "none" ? "–" : label(SCAM_TYPE, a.analysis.scam_type)}</TableCell>
                   <TableCell className="text-right tabular-nums">{num(a.report_count)}</TableCell>
-                  <TableCell>{a.decision ? decisions[a.decision] : date(a.created_at)}</TableCell>
+                  <TableCell>{a.status === "resolved" && a.decision ? decisions[a.decision] : date(a.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

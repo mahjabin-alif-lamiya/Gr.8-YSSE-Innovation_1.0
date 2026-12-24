@@ -55,6 +55,7 @@ export const REASON: Record<string, Label> = {
   SENDER_DOMAIN_MISMATCH: ["বার্তায় এক প্রতিষ্ঠান, লিংক অন্য জায়গার", "Names one organisation but links elsewhere"],
   OFFICIAL_DOMAIN: ["লিংকটি প্রতিষ্ঠানের আসল ঠিকানার", "The link is on an official address"],
   IP_ADDRESS_LINK: ["লিংকে নামের বদলে শুধু সংখ্যা", "The link is a bare number address"],
+  DISGUISED_ADDRESS: ["@ চিহ্নের আগে অন্য নাম দেখিয়ে আসল ঠিকানা লুকানো", "Shows another name before the @ to hide the real address"],
   SHORTENED_LINK: ["ছোট লিংক, আসল গন্তব্য লুকানো", "A short link that hides where it goes"],
   FREE_HOSTING: ["যে কেউ খুলতে পারে এমন ফ্রি সাইটে রাখা", "Hosted on a free site that anyone can use"],
   RISKY_ENDING: ["ঠিকানার শেষাংশ প্রতারণায় বেশি ব্যবহৃত হয়", "The address ending is often used for abuse"],
@@ -62,6 +63,7 @@ export const REASON: Record<string, Label> = {
   WORDING: ["শব্দের ধরন", "Wording"],
   SIMILAR_TO_KNOWN_SCAM: ["পরিচিত প্রতারণার বার্তার সঙ্গে মিল আছে", "Close to a known scam message"],
   LINK_FEATURE: ["ঠিকানার গঠন", "Shape of the address"],
+  TOO_SHORT: ["বার্তাটি এত ছোট যে বিচার করা যায় না", "Too short to judge"],
   UNUSUAL_INPUT: ["সাধারণ বার্তার চেয়ে আলাদা", "Unlike normal messages"],
 };
 
@@ -123,7 +125,7 @@ export const ERROR: Record<string, Label> = {
   DATABASE_UNAVAILABLE: ["ডাটাবেসে সমস্যা হচ্ছে। একটু পরে চেষ্টা করুন।", "The database is not available. Try again shortly."],
   RATE_LIMITED: ["অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার করুন।", "Too many tries. Wait one minute."],
   TOO_MANY_LINKS: ["একবারে সর্বোচ্চ ১০টি লিংক দিন।", "Send at most 10 links at a time."],
-  INVALID_INPUT: ["শব্দ আছে এমন বার্তা বা লিংক দিন।", "Enter a message or link that contains words."],
+  INVALID_INPUT: ["শব্দ আছে এমন বার্তা বা লিংক দিন, সর্বোচ্চ ৫,০০০ অক্ষর।", "Enter a message or link that contains words, up to 5,000 characters."],
   WRONG_LOGIN: ["ইমেইল বা পাসওয়ার্ড ভুল।", "The email or password is wrong."],
   LOGIN_REQUIRED: ["আবার লগইন করুন।", "Sign in again."],
   NOT_FOUND: ["এটি আর নেই বা মেয়াদ শেষ।", "This no longer exists or has expired."],
