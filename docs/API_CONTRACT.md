@@ -176,6 +176,6 @@ Nothing was removed or renamed.
 | `GET /api/metrics` | Public | Saved evaluation results |
 | `GET /api/health` | Public | Database and detector status |
 | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | Administrator | Unchanged |
-| `GET /api/alerts?status=open&limit=50&offset=0` | Administrator | **New field** `reports`: `[{"reason", "comment", "created_at"}]`, newest first. The comment is masked |
+| `GET /api/alerts?status=open&limit=50&offset=0` | Administrator | **New field** `reports`: `[{"reason", "comment", "created_at"}]`, the newest 20 first. The comment is masked |
 | `PATCH /api/alerts/{id}` | Administrator | Returns the case, with `reports` |
 | `GET /api/campaigns`, `POST /api/campaigns/resolve`, `GET /api/stats` | Administrator | Unchanged |

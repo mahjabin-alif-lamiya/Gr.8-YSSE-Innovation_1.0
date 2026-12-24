@@ -96,6 +96,37 @@ class AccountOut(BaseModel):
     created_at: datetime
 
 
+class SaveRequest(BaseModel):
+    analysis_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+class HistoryItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    created_at: datetime
+    input_type: str
+    masked_text: str
+    score: int
+    verdict: Verdict
+    scam_type: str
+
+
+class HistoryPage(BaseModel):
+    total: int
+    items: list[HistoryItem]
+
+
+class HistoryRecord(HistoryItem):
+    model_version: str
+    conflict: bool
+    highlights: list[Highlight]
+    detectors: list[Detector]
+    reasons: list[Reason]
+    links: list[LinkResult]
+    advice_code: str
+    advice_codes: list[str]
+
+
 class AlertUpdate(BaseModel):
     decision: Literal["confirmed_scam", "false_alarm", "unclear"]
     note: Text = Field(default="", max_length=2000)
@@ -103,6 +134,12 @@ class AlertUpdate(BaseModel):
 
 class CampaignUpdate(AlertUpdate):
     alert_ids: list[Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]] = Field(min_length=1, max_length=300)
+
+
+class ReportOut(BaseModel):
+    reason: str
+    comment: str
+    created_at: datetime
 
 
 class AlertOut(BaseModel):
@@ -113,4 +150,5 @@ class AlertOut(BaseModel):
     created_at: datetime
     resolved_at: datetime | None
     report_count: int
+    reports: list[ReportOut]  # the newest 20
     analysis: dict

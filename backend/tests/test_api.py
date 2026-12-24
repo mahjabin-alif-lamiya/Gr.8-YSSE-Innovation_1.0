@@ -115,6 +115,7 @@ def test_report_to_resolution(admin):
     assert r.status_code == 201
     case = next(a for a in admin.get("/api/v1/alerts").json() if a["analysis"]["id"] == low["id"])
     assert case["report_count"] == 1
+    assert case["reports"][0]["reason"] == "missed_scam" and case["reports"][0]["comment"] == "call <PHONE>"
     done = admin.patch(f"/api/v1/alerts/{case['id']}", json={"decision": "false_alarm", "note": "real OTP"}).json()
     assert done["status"] == "resolved" and done["decision"] == "false_alarm"
     assert case["id"] not in [a["id"] for a in admin.get("/api/v1/alerts").json()]
