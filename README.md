@@ -1,13 +1,19 @@
 # SentinelAI
 
-Checks a suspicious message or link in Bangla, Banglish or English, explains the result and sends unclear cases to a person. Built by Group 8 for YSSE Innovation 1.0, Problem 06.
+Helps the helpdesk of a bank or mobile money provider answer one question: "Is this SMS really from you?" Built by Group 8 for YSSE Innovation 1.0, Problem 06.
+
+1. A customer brings a suspicious message in Bangla, Banglish or English. The helpdesk pastes it and gets a verdict, the reasons and what to tell the customer.
+2. Matching complaints are grouped, so the fraud team sees one scam and not many separate messages.
+3. The fraud team confirms once. The next customer with nearly the same message is warned, even if the link has changed.
+
+Anyone can also check a message of their own on the same page. No institution uses SentinelAI yet.
 
 | Page | What it does |
 | --- | --- |
-| `/` | Paste a message, get a verdict, advice and the reasons |
+| `/` | Paste a customer's message, get a verdict, what to tell them and the reasons |
 | `/attack-lab` | Edit a scam the way an attacker would and compare the scores |
 | `/performance` | Measured test results and limits |
-| `/admin` | Groups of matching scams, review queue, decisions and trends (login) |
+| `/admin` | For the fraud team: groups of matching scams, review queue, decisions and trends (login) |
 
 On Android, open the site in Chrome and install it. SentinelAI then appears in the Share menu, so a message can be checked without copying it. iPhone does not offer this to websites, so paste the message there.
 
@@ -42,6 +48,7 @@ Browser -> Next.js (src/app/api) -> FastAPI (backend/app) -> models, rules, thre
 ```
 
 - [backend/README.md](backend/README.md): API, scoring formula, security, limits
+- [docs/DEMO.md](docs/DEMO.md): the presentation story, step by step
 - [docs/TRAINING.md](docs/TRAINING.md): datasets, training, results, retraining
 
 ## Stack

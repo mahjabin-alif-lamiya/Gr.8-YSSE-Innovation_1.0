@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "SentinelAI",
     short_name: "SentinelAI",
-    description: "Check a suspicious message or link in Bangla, Banglish or English.",
+    description: "Helps a helpdesk tell customers whether a message or link is a scam, in Bangla, Banglish or English.",
     lang: "bn",
     start_url: "/",
     display: "standalone",

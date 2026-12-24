@@ -30,8 +30,8 @@ export const ADVICE: Record<string, Label> = {
   DO_NOT_OPEN_LINK: ["লিংকটি খুলবেন না।", "Do not open the link."],
   DO_NOT_SEND_MONEY: ["টাকা পাঠাবেন না।", "Do not send money."],
   CALL_OFFICIAL_NUMBER: [
-    "প্রতিষ্ঠানের অ্যাপ বা কার্ডে লেখা নম্বরে নিজে ফোন করে যাচাই করুন।",
-    "Check by calling the number in the official app or on your card.",
+    "মেসেজের নম্বরে নয়, শুধু প্রতিষ্ঠানের অ্যাপ বা কার্ডে লেখা নম্বরে যোগাযোগ করুন।",
+    "Use only the number in the official app or on your card, not the one in the message.",
   ],
   STAY_CAREFUL: ["তবু ওটিপি বা পিন কাউকে দেবেন না।", "Even so, never give anyone your OTP or PIN."],
 };

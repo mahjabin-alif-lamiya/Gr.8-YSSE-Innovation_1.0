@@ -12,7 +12,7 @@ const hind = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "600
 
 export const metadata: Metadata = {
   title: { default: "SentinelAI", template: "%s | SentinelAI" },
-  description: "Check a suspicious message or link in Bangla, Banglish or English.",
+  description: "Helps a helpdesk tell customers whether a message or link is a scam, in Bangla, Banglish or English.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

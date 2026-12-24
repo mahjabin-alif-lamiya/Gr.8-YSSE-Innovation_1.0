@@ -57,7 +57,7 @@ export function AdminView() {
   return (
     <div className="space-y-10">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold">{t("যাচাইয়ের তালিকা ও প্রবণতা", "Review queue and trends")}</h1>
+        <h1 className="text-3xl font-bold">{t("ফ্রড টিমের তালিকা", "Fraud team review")}</h1>
         {user && (
           <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
             {user}

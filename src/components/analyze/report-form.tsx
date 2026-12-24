@@ -15,17 +15,17 @@ export function ReportForm({ analysisId }: { analysisId: string }) {
   const [comment, setComment] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const options = [
-    ["scam", t("এটি প্রতারণা, অন্যদের জন্য জানাতে চাই", "This is a scam, I want to report it")],
+    ["scam", t("এটি প্রতারণা", "This is a scam")],
     ["false_alarm", t("এটি আসল বার্তা, ভুল সতর্কতা দেখিয়েছে", "This is genuine, the warning is wrong")],
     ["missed_scam", t("এটি প্রতারণা, কিন্তু ধরতে পারেনি", "This is a scam, but it was missed")],
   ];
 
   if (state === "sent") {
-    return <p role="status" className="font-semibold">{t("রিপোর্ট পেয়েছি। একজন মানুষ এটি দেখবেন।", "Report received. A person will look at it.")}</p>;
+    return <p role="status" className="font-semibold">{t("ফ্রড টিমের তালিকায় যোগ হয়েছে। একজন মানুষ এটি দেখবেন।", "Added to the fraud team’s list. A person will look at it.")}</p>;
   }
   return (
     <details>
-      <summary className="cursor-pointer font-semibold">{t("রিপোর্ট করুন", "Report this message")}</summary>
+      <summary className="cursor-pointer font-semibold">{t("ফ্রড টিমকে জানান", "Send to the fraud team")}</summary>
       <form
         className="mt-3 space-y-4"
         onSubmit={async (e) => {
@@ -52,7 +52,7 @@ export function ReportForm({ analysisId }: { analysisId: string }) {
           <Label htmlFor="comment">{t("আর কিছু জানাতে চান? (না লিখলেও চলবে)", "Anything to add? (optional)")}</Label>
           <Textarea id="comment" value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} />
         </div>
-        <Button type="submit" disabled={!reason || state === "sending"}>{t("রিপোর্ট পাঠান", "Send report")}</Button>
+        <Button type="submit" disabled={!reason || state === "sending"}>{t("পাঠান", "Send")}</Button>
       </form>
     </details>
   );

@@ -55,10 +55,13 @@ export function AnalyzeView() {
         }}
       >
         <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
-          {t("মেসেজটা কি আসল, নাকি প্রতারণা?", "Is this message real, or a scam?")}
+          {t("গ্রাহকের মেসেজটা কি আসল, নাকি প্রতারণা?", "Is the customer’s message real, or a scam?")}
         </h1>
         <Label htmlFor="message" className="text-base font-normal text-muted-foreground">
-          {t("সন্দেহজনক এসএমএস বা লিংক এখানে পেস্ট করুন। লিংকটি আমরা কখনো খুলি না।", "Paste a suspicious SMS or link. We never open the link.")}
+          {t(
+            "হেল্পডেস্কে কেউ সন্দেহজনক এসএমএস বা লিংক নিয়ে এলে এখানে পেস্ট করুন। নিজের পাওয়া মেসেজও যাচাই করা যায়। লিংকটি আমরা কখনো খুলি না।",
+            "When someone brings a suspicious SMS or link to your helpdesk, paste it here. You can also check one you received yourself. We never open the link.",
+          )}
         </Label>
         <Textarea
           id="message"
@@ -104,7 +107,8 @@ export function AnalyzeView() {
         >
           <h2 id="verdict"><VerdictTag verdict={result.verdict} className="text-3xl font-bold whitespace-normal" /></h2>
           <p className="mt-1 text-lg">{t(...VERDICT[result.verdict].meaning)}</p>
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-lg font-semibold">
+          <h3 className="mt-4 font-semibold">{t("গ্রাহককে যা বলবেন", "What to tell the customer")}</h3>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-lg font-semibold">
             {result.advice_codes.map((code) => <li key={code}>{label(ADVICE, code)}</li>)}
           </ul>
           <div className="mt-6 max-w-md"><ScoreScale score={result.score} verdict={result.verdict} /></div>
