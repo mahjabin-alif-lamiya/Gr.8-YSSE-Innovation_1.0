@@ -146,6 +146,8 @@ def main() -> None:
     cli.add_argument("--models", type=Path, default=Path("models"), help="models of the new version")
     cli.add_argument("--out", type=Path, required=True)
     a = cli.parse_args()
+    from app.detectors import sha256
+
     dropped: dict = {}
     df = pd.concat([message_sets(dropped), link_sets()], ignore_index=True)
     latency = {}
@@ -154,7 +156,9 @@ def main() -> None:
         df[f"{side}_score"], df[f"{side}_verdict"] = res.score, res.verdict
         latency[side] = {"n": len(res), "p50": round(res.ms.median(), 1), "p95": round(res.ms.quantile(0.95), 1)}
     a.out.mkdir(parents=True, exist_ok=True)
-    result = {"sets": report(df), "copies": dropped, "latency_ms": latency}
+    # ml/pipeline.py accepts a report only for the exact files it was made with.
+    hashes = {side: sha256(models / "text.joblib") for side, models in (("old", a.old / "models"), ("new", a.models))}
+    result = {"text_model_sha256": hashes, "sets": report(df), "copies": dropped, "latency_ms": latency}
     (a.out / "comparison.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     # The performance page shows these two, and only this script measures them.
     released = a.models / "metrics.json"

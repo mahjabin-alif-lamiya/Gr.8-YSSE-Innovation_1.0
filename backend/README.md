@@ -67,7 +67,7 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 - A new message whose words match a confirmed scam by 80% or more is high risk at once, even when the link is new. The newest decision on a matching text wins. Texts under five words and messages with only official links are never matched, and a message without a link is never matched to one with a link.
 - Open cases that share a link, or 60% of their words, are shown to the administrator as one group. The count is the number of checks, not of people.
 - **Genuine** takes the host off the list, and the feed cannot bring it back for 30 days.
-- Decisions reach the models only through `python -m ml.pipeline --with-reviews`, which has a quality gate.
+- Decisions reach the text model only through `python -m ml.pipeline --replace-text --with-reviews`, then a comparison on unseen data. See `docs/TRAINING.md`.
 - Set `FEED_URL` to refresh the OpenPhish feed every 12 hours, or run `python -m app.feed` once.
 
 ## Security

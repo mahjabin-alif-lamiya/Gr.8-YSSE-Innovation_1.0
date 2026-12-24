@@ -36,13 +36,43 @@ Stop and check section 1: the printed text column, label column and samples must
 
 ## Retrain and release from the command line
 
-The pipeline trains, checks the new models on the validation part and releases them only if every check passes. Run from `backend/`:
+**The approved text model always stays unless you replace it on purpose.** Run from `backend/`, with a new version number each time.
+
+Retrain the link and anomaly models and check them. This changes nothing:
 
 ```bash
-.venv/bin/python -m ml.pipeline --version 1.2.0 --with-reviews
+.venv/bin/python -m ml.pipeline --version 1.3.0
 ```
 
-Add `--promote` to replace the live models, then restart the API. `--with-reviews` also learns from cases an administrator marked as scam or genuine. User reports without a decision are never used. `--keep-text` retrains only the link and anomaly models.
+Release them if every check passes, then restart the API. The text model and its similarity index are copied byte for byte:
+
+```bash
+.venv/bin/python -m ml.pipeline --version 1.3.0 --promote
+```
+
+`--keep-text` is now the default. Older commands that use it still work.
+
+### Replace the text model
+
+1. Train a candidate. It goes to `ml/candidates/1.3.0`, never to the live folder. Add `--with-reviews` to learn from cases an administrator marked as scam or genuine. User reports without a decision are never used. Without `--replace-text`, that flag reaches only the anomaly model.
+
+```bash
+.venv/bin/python -m ml.pipeline --version 1.3.0 --replace-text
+```
+
+2. Compare it with the live models on data that was never used for training. The two message sets below have already been read, so collect new messages first if you can.
+
+```bash
+.venv/bin/python -m ml.compare --old . --models ml/candidates/1.3.0 --out ml/reports/1.3.0
+```
+
+3. Release that exact candidate.
+
+```bash
+.venv/bin/python -m ml.pipeline --version 1.3.0 --replace-text --promote
+```
+
+Step 3 trains nothing. It refuses unless the validation checks pass and the report from step 2 names these exact files, by SHA-256, and covers both the financial scams dataset and the genuine Bangla SMS. On each of them, recall may not fall and false alarms may not rise by more than 1 point. The 1.2.0 text candidate fails this check. A failed check leaves the live models as they are. `--replace-text` cannot be combined with `--keep-text`.
 
 Every 1.x version uses the same message split, stored in `ml/data/message_split.csv`. A message that was once tested is never trained on.
 
@@ -74,7 +104,7 @@ Do not edit files in `backend/models/`. The API refuses a model whose checksum d
 
 The rule was fixed before the final test: a part that gets worse on new data keeps its old model. The new text model raised false alarms on genuine Bangla SMS from 6.9% to 9.0%, and its only clear gain was on machine-made Banglish. It is saved in `backend/ml/candidate-text-1.2.0/` until real Banglish messages can settle it. The 1.1.0 models are saved in `backend/ml/baseline-1.1.0/`.
 
-The code in `ml/train.py` holds the new text recipe, so use `--keep-text` until it is accepted. The recipe behind the live text model is in commit `7b5f091`.
+The code in `ml/train.py` holds the new text recipe. It only runs with `--replace-text`. The recipe behind the live text model is in commit `7b5f091`.
 
 ## Results, version 1.2.0 against 1.1.0
 
