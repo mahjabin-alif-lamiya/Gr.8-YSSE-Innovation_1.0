@@ -1,0 +1,924 @@
+{
+  "sets": {
+    "old test part": {
+      "scams": 72,
+      "legitimate": 930,
+      "old": {
+        "warned": {
+          "n": 1002,
+          "tp": 70,
+          "fp": 41,
+          "fn": 2,
+          "tn": 889,
+          "accuracy": 0.9571,
+          "precision": 0.6306,
+          "recall": 0.9722,
+          "f1": 0.765,
+          "fpr": 0.0441
+        },
+        "high_risk": {
+          "n": 1002,
+          "tp": 54,
+          "fp": 7,
+          "fn": 18,
+          "tn": 923,
+          "accuracy": 0.975,
+          "precision": 0.8852,
+          "recall": 0.75,
+          "f1": 0.812,
+          "fpr": 0.0075
+        },
+        "by_language": {
+          "bn": {
+            "n": 501,
+            "tp": 37,
+            "fp": 34,
+            "fn": 2,
+            "tn": 428,
+            "accuracy": 0.9281,
+            "precision": 0.5211,
+            "recall": 0.9487,
+            "f1": 0.6727,
+            "fpr": 0.0736
+          },
+          "en": {
+            "n": 501,
+            "tp": 33,
+            "fp": 7,
+            "fn": 0,
+            "tn": 461,
+            "accuracy": 0.986,
+            "precision": 0.825,
+            "recall": 1.0,
+            "f1": 0.9041,
+            "fpr": 0.015
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 865,
+            "scams": 1
+          },
+          "20-39": {
+            "n": 35,
+            "scams": 1
+          },
+          "40-69": {
+            "n": 16,
+            "scams": 0
+          },
+          "70-89": {
+            "n": 10,
+            "scams": 3
+          },
+          "90-100": {
+            "n": 76,
+            "scams": 67
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 1002,
+          "tp": 70,
+          "fp": 36,
+          "fn": 2,
+          "tn": 894,
+          "accuracy": 0.9621,
+          "precision": 0.6604,
+          "recall": 0.9722,
+          "f1": 0.7865,
+          "fpr": 0.0387
+        },
+        "high_risk": {
+          "n": 1002,
+          "tp": 54,
+          "fp": 9,
+          "fn": 18,
+          "tn": 921,
+          "accuracy": 0.9731,
+          "precision": 0.8571,
+          "recall": 0.75,
+          "f1": 0.8,
+          "fpr": 0.0097
+        },
+        "by_language": {
+          "bn": {
+            "n": 501,
+            "tp": 37,
+            "fp": 30,
+            "fn": 2,
+            "tn": 432,
+            "accuracy": 0.9361,
+            "precision": 0.5522,
+            "recall": 0.9487,
+            "f1": 0.6981,
+            "fpr": 0.0649
+          },
+          "en": {
+            "n": 501,
+            "tp": 33,
+            "fp": 6,
+            "fn": 0,
+            "tn": 462,
+            "accuracy": 0.988,
+            "precision": 0.8462,
+            "recall": 1.0,
+            "f1": 0.9167,
+            "fpr": 0.0128
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 867,
+            "scams": 0
+          },
+          "20-39": {
+            "n": 30,
+            "scams": 2
+          },
+          "40-69": {
+            "n": 17,
+            "scams": 0
+          },
+          "70-89": {
+            "n": 10,
+            "scams": 3
+          },
+          "90-100": {
+            "n": 78,
+            "scams": 67
+          }
+        }
+      },
+      "fixed": 12,
+      "broken": 7
+    },
+    "transliterated Banglish (machine-made)": {
+      "scams": 39,
+      "legitimate": 462,
+      "old": {
+        "warned": {
+          "n": 501,
+          "tp": 38,
+          "fp": 195,
+          "fn": 1,
+          "tn": 267,
+          "accuracy": 0.6088,
+          "precision": 0.1631,
+          "recall": 0.9744,
+          "f1": 0.2794,
+          "fpr": 0.4221
+        },
+        "high_risk": {
+          "n": 501,
+          "tp": 27,
+          "fp": 47,
+          "fn": 12,
+          "tn": 415,
+          "accuracy": 0.8822,
+          "precision": 0.3649,
+          "recall": 0.6923,
+          "f1": 0.4779,
+          "fpr": 0.1017
+        },
+        "by_language": {
+          "banglish": {
+            "n": 501,
+            "tp": 38,
+            "fp": 195,
+            "fn": 1,
+            "tn": 267,
+            "accuracy": 0.6088,
+            "precision": 0.1631,
+            "recall": 0.9744,
+            "f1": 0.2794,
+            "fpr": 0.4221
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 241,
+            "scams": 1
+          },
+          "20-39": {
+            "n": 63,
+            "scams": 0
+          },
+          "40-69": {
+            "n": 61,
+            "scams": 2
+          },
+          "70-89": {
+            "n": 41,
+            "scams": 2
+          },
+          "90-100": {
+            "n": 95,
+            "scams": 34
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 501,
+          "tp": 38,
+          "fp": 52,
+          "fn": 1,
+          "tn": 410,
+          "accuracy": 0.8942,
+          "precision": 0.4222,
+          "recall": 0.9744,
+          "f1": 0.5891,
+          "fpr": 0.1126
+        },
+        "high_risk": {
+          "n": 501,
+          "tp": 29,
+          "fp": 13,
+          "fn": 10,
+          "tn": 449,
+          "accuracy": 0.9541,
+          "precision": 0.6905,
+          "recall": 0.7436,
+          "f1": 0.716,
+          "fpr": 0.0281
+        },
+        "by_language": {
+          "banglish": {
+            "n": 501,
+            "tp": 38,
+            "fp": 52,
+            "fn": 1,
+            "tn": 410,
+            "accuracy": 0.8942,
+            "precision": 0.4222,
+            "recall": 0.9744,
+            "f1": 0.5891,
+            "fpr": 0.1126
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 407,
+            "scams": 0
+          },
+          "20-39": {
+            "n": 21,
+            "scams": 1
+          },
+          "40-69": {
+            "n": 18,
+            "scams": 1
+          },
+          "70-89": {
+            "n": 11,
+            "scams": 1
+          },
+          "90-100": {
+            "n": 44,
+            "scams": 36
+          }
+        }
+      },
+      "fixed": 145,
+      "broken": 2
+    },
+    "financial scams dataset": {
+      "scams": 305,
+      "legitimate": 204,
+      "old": {
+        "warned": {
+          "n": 509,
+          "tp": 265,
+          "fp": 87,
+          "fn": 40,
+          "tn": 117,
+          "accuracy": 0.7505,
+          "precision": 0.7528,
+          "recall": 0.8689,
+          "f1": 0.8067,
+          "fpr": 0.4265
+        },
+        "high_risk": {
+          "n": 509,
+          "tp": 122,
+          "fp": 3,
+          "fn": 183,
+          "tn": 201,
+          "accuracy": 0.6346,
+          "precision": 0.976,
+          "recall": 0.4,
+          "f1": 0.5674,
+          "fpr": 0.0147
+        },
+        "by_language": {
+          "banglish": {
+            "n": 2,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "tn": 1,
+            "accuracy": 0.5,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "fpr": 0.5
+          },
+          "bn": {
+            "n": 99,
+            "tp": 49,
+            "fp": 11,
+            "fn": 11,
+            "tn": 28,
+            "accuracy": 0.7778,
+            "precision": 0.8167,
+            "recall": 0.8167,
+            "f1": 0.8167,
+            "fpr": 0.2821
+          },
+          "en": {
+            "n": 408,
+            "tp": 216,
+            "fp": 75,
+            "fn": 29,
+            "tn": 88,
+            "accuracy": 0.7451,
+            "precision": 0.7423,
+            "recall": 0.8816,
+            "f1": 0.806,
+            "fpr": 0.4601
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 98,
+            "scams": 19
+          },
+          "20-39": {
+            "n": 59,
+            "scams": 21
+          },
+          "40-69": {
+            "n": 89,
+            "scams": 55
+          },
+          "70-89": {
+            "n": 77,
+            "scams": 51
+          },
+          "90-100": {
+            "n": 186,
+            "scams": 159
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 509,
+          "tp": 271,
+          "fp": 95,
+          "fn": 34,
+          "tn": 109,
+          "accuracy": 0.7466,
+          "precision": 0.7404,
+          "recall": 0.8885,
+          "f1": 0.8077,
+          "fpr": 0.4657
+        },
+        "high_risk": {
+          "n": 509,
+          "tp": 129,
+          "fp": 4,
+          "fn": 176,
+          "tn": 200,
+          "accuracy": 0.6464,
+          "precision": 0.9699,
+          "recall": 0.423,
+          "f1": 0.589,
+          "fpr": 0.0196
+        },
+        "by_language": {
+          "banglish": {
+            "n": 2,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "fpr": 0.0
+          },
+          "bn": {
+            "n": 99,
+            "tp": 49,
+            "fp": 10,
+            "fn": 11,
+            "tn": 29,
+            "accuracy": 0.7879,
+            "precision": 0.8305,
+            "recall": 0.8167,
+            "f1": 0.8235,
+            "fpr": 0.2564
+          },
+          "en": {
+            "n": 408,
+            "tp": 222,
+            "fp": 85,
+            "fn": 23,
+            "tn": 78,
+            "accuracy": 0.7353,
+            "precision": 0.7231,
+            "recall": 0.9061,
+            "f1": 0.8043,
+            "fpr": 0.5215
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 87,
+            "scams": 13
+          },
+          "20-39": {
+            "n": 56,
+            "scams": 21
+          },
+          "40-69": {
+            "n": 73,
+            "scams": 37
+          },
+          "70-89": {
+            "n": 84,
+            "scams": 55
+          },
+          "90-100": {
+            "n": 209,
+            "scams": 179
+          }
+        }
+      },
+      "fixed": 26,
+      "broken": 28
+    },
+    "genuine Bangla SMS": {
+      "scams": 0,
+      "legitimate": 1868,
+      "old": {
+        "warned": {
+          "n": 1868,
+          "tp": 0,
+          "fp": 129,
+          "fn": 0,
+          "tn": 1739,
+          "accuracy": 0.9309,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "fpr": 0.0691
+        },
+        "high_risk": {
+          "n": 1868,
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "tn": 1864,
+          "accuracy": 0.9979,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "fpr": 0.0021
+        },
+        "by_language": {
+          "bn": {
+            "n": 1868,
+            "tp": 0,
+            "fp": 129,
+            "fn": 0,
+            "tn": 1739,
+            "accuracy": 0.9309,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "fpr": 0.0691
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 1600,
+            "scams": 0
+          },
+          "20-39": {
+            "n": 139,
+            "scams": 0
+          },
+          "40-69": {
+            "n": 72,
+            "scams": 0
+          },
+          "70-89": {
+            "n": 37,
+            "scams": 0
+          },
+          "90-100": {
+            "n": 20,
+            "scams": 0
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 1868,
+          "tp": 0,
+          "fp": 168,
+          "fn": 0,
+          "tn": 1700,
+          "accuracy": 0.9101,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "fpr": 0.0899
+        },
+        "high_risk": {
+          "n": 1868,
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "tn": 1861,
+          "accuracy": 0.9963,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "fpr": 0.0037
+        },
+        "by_language": {
+          "bn": {
+            "n": 1868,
+            "tp": 0,
+            "fp": 168,
+            "fn": 0,
+            "tn": 1700,
+            "accuracy": 0.9101,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0,
+            "fpr": 0.0899
+          }
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 1564,
+            "scams": 0
+          },
+          "20-39": {
+            "n": 136,
+            "scams": 0
+          },
+          "40-69": {
+            "n": 89,
+            "scams": 0
+          },
+          "70-89": {
+            "n": 48,
+            "scams": 0
+          },
+          "90-100": {
+            "n": 31,
+            "scams": 0
+          }
+        }
+      },
+      "fixed": 6,
+      "broken": 45
+    },
+    "PhiUSIIL test domains": {
+      "scams": 2000,
+      "legitimate": 2000,
+      "old": {
+        "warned": {
+          "n": 4000,
+          "tp": 654,
+          "fp": 48,
+          "fn": 1346,
+          "tn": 1952,
+          "accuracy": 0.6515,
+          "precision": 0.9316,
+          "recall": 0.327,
+          "f1": 0.4841,
+          "fpr": 0.024
+        },
+        "high_risk": {
+          "n": 4000,
+          "tp": 494,
+          "fp": 8,
+          "fn": 1506,
+          "tn": 1992,
+          "accuracy": 0.6215,
+          "precision": 0.9841,
+          "recall": 0.247,
+          "f1": 0.3949,
+          "fpr": 0.004
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 2788,
+            "scams": 1043
+          },
+          "20-39": {
+            "n": 510,
+            "scams": 303
+          },
+          "40-69": {
+            "n": 200,
+            "scams": 160
+          },
+          "70-89": {
+            "n": 73,
+            "scams": 67
+          },
+          "90-100": {
+            "n": 429,
+            "scams": 427
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 4000,
+          "tp": 876,
+          "fp": 40,
+          "fn": 1124,
+          "tn": 1960,
+          "accuracy": 0.709,
+          "precision": 0.9563,
+          "recall": 0.438,
+          "f1": 0.6008,
+          "fpr": 0.02
+        },
+        "high_risk": {
+          "n": 4000,
+          "tp": 642,
+          "fp": 8,
+          "fn": 1358,
+          "tn": 1992,
+          "accuracy": 0.6585,
+          "precision": 0.9877,
+          "recall": 0.321,
+          "f1": 0.4845,
+          "fpr": 0.004
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 2630,
+            "scams": 812
+          },
+          "20-39": {
+            "n": 454,
+            "scams": 312
+          },
+          "40-69": {
+            "n": 266,
+            "scams": 234
+          },
+          "70-89": {
+            "n": 152,
+            "scams": 148
+          },
+          "90-100": {
+            "n": 498,
+            "scams": 494
+          }
+        }
+      },
+      "fixed": 309,
+      "broken": 79
+    },
+    "OpenPhish, 25 December": {
+      "scams": 180,
+      "legitimate": 0,
+      "old": {
+        "warned": {
+          "n": 180,
+          "tp": 139,
+          "fp": 0,
+          "fn": 41,
+          "tn": 0,
+          "accuracy": 0.7722,
+          "precision": 1.0,
+          "recall": 0.7722,
+          "f1": 0.8715,
+          "fpr": null
+        },
+        "high_risk": {
+          "n": 180,
+          "tp": 43,
+          "fp": 0,
+          "fn": 137,
+          "tn": 0,
+          "accuracy": 0.2389,
+          "precision": 1.0,
+          "recall": 0.2389,
+          "f1": 0.3857,
+          "fpr": null
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 22,
+            "scams": 22
+          },
+          "20-39": {
+            "n": 19,
+            "scams": 19
+          },
+          "40-69": {
+            "n": 96,
+            "scams": 96
+          },
+          "70-89": {
+            "n": 34,
+            "scams": 34
+          },
+          "90-100": {
+            "n": 9,
+            "scams": 9
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 180,
+          "tp": 119,
+          "fp": 0,
+          "fn": 61,
+          "tn": 0,
+          "accuracy": 0.6611,
+          "precision": 1.0,
+          "recall": 0.6611,
+          "f1": 0.796,
+          "fpr": null
+        },
+        "high_risk": {
+          "n": 180,
+          "tp": 93,
+          "fp": 0,
+          "fn": 87,
+          "tn": 0,
+          "accuracy": 0.5167,
+          "precision": 1.0,
+          "recall": 0.5167,
+          "f1": 0.6813,
+          "fpr": null
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 21,
+            "scams": 21
+          },
+          "20-39": {
+            "n": 40,
+            "scams": 40
+          },
+          "40-69": {
+            "n": 26,
+            "scams": 26
+          },
+          "70-89": {
+            "n": 22,
+            "scams": 22
+          },
+          "90-100": {
+            "n": 71,
+            "scams": 71
+          }
+        }
+      },
+      "fixed": 18,
+      "broken": 38
+    },
+    "OpenPhish, domains never seen before": {
+      "scams": 43,
+      "legitimate": 0,
+      "old": {
+        "warned": {
+          "n": 43,
+          "tp": 18,
+          "fp": 0,
+          "fn": 25,
+          "tn": 0,
+          "accuracy": 0.4186,
+          "precision": 1.0,
+          "recall": 0.4186,
+          "f1": 0.5902,
+          "fpr": null
+        },
+        "high_risk": {
+          "n": 43,
+          "tp": 13,
+          "fp": 0,
+          "fn": 30,
+          "tn": 0,
+          "accuracy": 0.3023,
+          "precision": 1.0,
+          "recall": 0.3023,
+          "f1": 0.4643,
+          "fpr": null
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 15,
+            "scams": 15
+          },
+          "20-39": {
+            "n": 10,
+            "scams": 10
+          },
+          "40-69": {
+            "n": 5,
+            "scams": 5
+          },
+          "70-89": {
+            "n": 4,
+            "scams": 4
+          },
+          "90-100": {
+            "n": 9,
+            "scams": 9
+          }
+        }
+      },
+      "new": {
+        "warned": {
+          "n": 43,
+          "tp": 24,
+          "fp": 0,
+          "fn": 19,
+          "tn": 0,
+          "accuracy": 0.5581,
+          "precision": 1.0,
+          "recall": 0.5581,
+          "f1": 0.7164,
+          "fpr": null
+        },
+        "high_risk": {
+          "n": 43,
+          "tp": 19,
+          "fp": 0,
+          "fn": 24,
+          "tn": 0,
+          "accuracy": 0.4419,
+          "precision": 1.0,
+          "recall": 0.4419,
+          "f1": 0.6129,
+          "fpr": null
+        },
+        "score_bands": {
+          "0-19": {
+            "n": 8,
+            "scams": 8
+          },
+          "20-39": {
+            "n": 11,
+            "scams": 11
+          },
+          "40-69": {
+            "n": 5,
+            "scams": 5
+          },
+          "70-89": {
+            "n": 10,
+            "scams": 10
+          },
+          "90-100": {
+            "n": 9,
+            "scams": 9
+          }
+        }
+      },
+      "fixed": 8,
+      "broken": 2
+    }
+  },
+  "copies": {
+    "financial scams dataset": {
+      "messages": 515,
+      "removed_as_copies": 6
+    },
+    "genuine Bangla SMS": {
+      "messages": 1914,
+      "removed_as_copies": 46
+    }
+  },
+  "latency_ms": {
+    "old": {
+      "n": 8103,
+      "p50": 1.6,
+      "p95": 7.1
+    },
+    "new": {
+      "n": 8103,
+      "p50": 1.2,
+      "p95": 5.6
+    }
+  }
+}
