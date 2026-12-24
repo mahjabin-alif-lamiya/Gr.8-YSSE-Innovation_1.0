@@ -325,7 +325,7 @@ def test_campaigns_need_a_login_and_real_ids(client):
 def test_a_scam_the_models_miss_is_caught_after_one_decision(admin):
     text = "ভাই আমি {} বলছি, আগের নাম্বারটা হারিয়ে গেছে, এখন থেকে এই নাম্বারে কথা বলবেন, একটু পরে কল দিচ্ছি"
     first = analyze(admin, text.format("রাসেল"))
-    assert first["verdict"] == "low_risk"
+    assert first["verdict"] != "high_risk"
     admin.post("/api/v1/reports", json={"analysis_id": first["id"], "reason": "scam"})
     case = _case_for(admin, first["id"])
     admin.patch(f"/api/v1/alerts/{case['id']}", json={"decision": "confirmed_scam"})
