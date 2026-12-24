@@ -1,34 +1,27 @@
 import type { NextRequest } from "next/server";
+import { isAllowedProxyPath, proxyError, trustedClientIp } from "@/lib/proxy";
 
 // The browser talks to Next.js only. This is the complete list of backend calls it can reach.
-const ALLOWED: Record<string, RegExp> = {
-  GET: /^(metrics|stats|alerts|campaigns|auth\/me)$/,
-  POST: /^(analyze|reports|campaigns\/resolve|auth\/login|auth\/logout)$/,
-  PATCH: /^alerts\/[0-9a-f]{32}$/,
-};
 const MAX_BODY = 64 * 1024;
-
-const fail = (status: number, code: string, message: string) =>
-  Response.json({ error: { code, message } }, { status });
 
 async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">) {
   const path = (await ctx.params).path.join("/");
-  if (!ALLOWED[request.method]?.test(path)) return fail(404, "NOT_FOUND", "Unknown address.");
+  if (!isAllowedProxyPath(request.method, path)) return proxyError(404, "NOT_FOUND", "Unknown address.");
 
   const headers = new Headers({ Accept: "application/json" });
   const cookie = request.cookies.get("sentinel_session");
   if (cookie) headers.set("Cookie", `sentinel_session=${cookie.value}`);
   if (process.env.BACKEND_PROXY_KEY) {
     headers.set("X-Proxy-Key", process.env.BACKEND_PROXY_KEY);
-    // Behind a CDN the last forwarded entry is the CDN itself. CLIENT_IP_HEADER names the header the CDN sets.
-    const named = process.env.CLIENT_IP_HEADER && request.headers.get(process.env.CLIENT_IP_HEADER);
-    headers.set("X-Forwarded-For", named || (request.headers.get("x-forwarded-for") ?? ""));
+    // Only trust an explicitly configured edge header. Never fall back to a client-controlled forwarding header.
+    const clientIp = trustedClientIp(request.headers, process.env.CLIENT_IP_HEADER);
+    if (clientIp) headers.set("X-Forwarded-For", clientIp);
   }
   let body: string | undefined;
   if (request.method !== "GET") {
-    if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return fail(413, "TOO_LARGE", "The request is too large.");
+    if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return proxyError(413, "TOO_LARGE", "The request is too large.");
     body = await request.text();
-    if (body.length > MAX_BODY) return fail(413, "TOO_LARGE", "The request is too large.");
+    if (body.length > MAX_BODY) return proxyError(413, "TOO_LARGE", "The request is too large.");
     headers.set("Content-Type", request.headers.get("content-type") ?? "");
   }
 
@@ -45,7 +38,7 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
     for (const value of upstream.headers.getSetCookie()) out.append("Set-Cookie", value);
     return new Response(upstream.status === 204 ? null : await upstream.text(), { status: upstream.status, headers: out });
   } catch {
-    return fail(502, "BACKEND_DOWN", "The analysis service cannot be reached.");
+    return proxyError(502, "BACKEND_DOWN", "The analysis service cannot be reached.");
   }
 }
 
