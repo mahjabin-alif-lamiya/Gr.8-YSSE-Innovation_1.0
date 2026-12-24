@@ -28,18 +28,6 @@ LOW, HIGH = 40, 70         # verdict cut-offs on the 0-100 score
 CONFLICT_LOW, CONFLICT_HIGH = 0.30, 0.70
 OFFICIAL_LINK_RISK = 0.02
 
-FEATURE_TEXT = {
-    "domain_len": "length of the domain name",
-    "longest_token": "a long unbroken word in the address", "hyphen_count": "hyphens in the address",
-    "digit_count": "digits in the address", "digit_ratio": "share of digits in the address",
-    "name_entropy": "how random the address looks", "vowel_ratio": "how pronounceable the address is",
-    "max_consonant_run": "a long run of consonants", "distinct_char_ratio": "variety of characters",
-    "suffix_len": "the domain ending", "suffix_risky": "a domain ending often used for abuse",
-    "suffix_common": "whether the domain ending is common", "is_ip": "a numeric address",
-    "non_ascii": "non-Latin characters in the address", "brand_in_host": "a brand name in the address",
-    "sensitive_word": "words such as login or verify in the address",
-}
-
 
 class ModelsUnavailable(RuntimeError):
     """No learned model could judge this input, so no verdict may be given."""
@@ -124,7 +112,7 @@ class Engine:
         risk = sigmoid(m["a"] * float(contrib.sum()) + m["b"])
         total = float(np.abs(contrib[:-1]).sum()) or 1.0
         order = np.argsort(-np.abs(contrib[:-1]))[:3]
-        return risk, [reason("LINK_FEATURE", _strength(abs(contrib[i]) / total), FEATURE_TEXT[LINK_FEATURES[i]],
+        return risk, [reason("LINK_FEATURE", _strength(abs(contrib[i]) / total), LINK_FEATURES[i],
                              "raises" if contrib[i] > 0 else "lowers", "link_model") for i in order]
 
     def similarity(self, masked: str) -> tuple[float, str, bool]:

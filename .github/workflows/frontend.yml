@@ -1,0 +1,45 @@
+name: Frontend
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: pip install -r backend/requirements.txt
+      - name: Full path, through Next.js to the real models and back
+        env:
+          DATABASE_URL: sqlite:////tmp/e2e.db
+          SESSION_SECRET: ci-only
+          PROXY_KEY: ci-only
+          BACKEND_PROXY_KEY: ci-only
+        run: |
+          (cd backend && uvicorn app.main:app --port 8000 &)
+          (npm start &)
+          for i in $(seq 30); do curl -sf localhost:3000/api/metrics >/dev/null && break; sleep 1; done
+          for p in / /attack-lab /performance /admin; do curl -sf -o /dev/null "localhost:3000$p"; done
+          check() { curl -sf localhost:3000/api/analyze -H 'content-type: application/json' -d "{\"text\":\"$1\"}" | tee /dev/stderr | grep -q "\"verdict\":\"$2\""; }
+          check 'Your OTP is 482913. Do not share it with anyone.' low_risk
+          check 'আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে। এখনই OTP দিন: bkash-verify.example' high_risk
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/stats)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/docs)" = 404

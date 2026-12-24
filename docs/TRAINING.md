@@ -30,6 +30,16 @@ Choose the **SentinelAI** kernel, then Run > Run All Cells. On another computer,
 
 Stop and check section 1: the printed text column, label column and samples must look right.
 
+## Retrain and release from the command line
+
+The pipeline trains, checks the new models on the validation part and releases them only if every check passes. Run from `backend/`:
+
+```bash
+.venv/bin/python -m ml.pipeline --version 1.2.0 --with-reviews
+```
+
+Add `--promote` to replace the live models, then restart the API. `--with-reviews` also learns from cases an administrator marked as scam or genuine. User reports without a decision are never used.
+
 ## 3. Send the results
 
 - **Trained on the same Mac:** save the notebook and tell Claude "training done". Models and `metrics.json` are already in `backend/models/`.

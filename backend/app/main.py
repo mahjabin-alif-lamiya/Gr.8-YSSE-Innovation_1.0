@@ -116,7 +116,7 @@ def _purge_daily() -> None:
 
 
 # --- public ------------------------------------------------------------------------------------------------------------
-@app.post("/api/v1/analyze", response_model=AnalyzeResponse, dependencies=[Depends(RateLimit(30))])
+@app.post("/api/v1/analyze", response_model=AnalyzeResponse, dependencies=[Depends(RateLimit(60))])
 def analyze(body: AnalyzeRequest):
     prep = prepare(body.text)
     if len(prep.links) > MAX_LINKS:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import time
 from collections import defaultdict, deque
 
@@ -26,7 +27,8 @@ def verify_password(stored: str | None, password: str) -> bool:
 
 
 def client_ip(request: Request) -> str:
-    if config.TRUST_PROXY:
+    key = request.headers.get("x-proxy-key", "")
+    if config.PROXY_KEY and hmac.compare_digest(key.encode(), config.PROXY_KEY.encode()):
         # The last entry is the one our own proxy added. Earlier entries can be forged by the client.
         forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
         if forwarded:

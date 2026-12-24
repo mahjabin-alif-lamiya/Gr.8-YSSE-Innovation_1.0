@@ -1,1 +1,5 @@
-export default function Home() { return <main className="container"><section className="card"><p className="eyebrow">YSSE Innovation 1.0</p><h1>Ready to build.</h1><p className="muted">A lightweight full-stack foundation for the 36-hour hackathon.</p></section></main>; }
+import { AnalyzeView } from "@/components/analyze/analyze-view";
+
+export default function Home() {
+  return <AnalyzeView />;
+}

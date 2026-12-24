@@ -197,3 +197,11 @@ def test_only_decided_cases_reach_training(admin):
     assert len(reviewed_cases()) == before
     admin.patch(f"/api/v1/alerts/{_case_for(admin, a['id'])['id']}", json={"decision": "confirmed_scam"})
     assert len(reviewed_cases()) == before + 1
+
+
+def test_forwarded_ip_needs_the_proxy_key(client):
+    def login(ip, **extra):
+        return client.post("/api/v1/auth/login", json={"email": "x", "password": "y"},
+                           headers={"x-forwarded-for": ip, **extra}).status_code
+    assert [login(f"10.0.0.{i}") for i in range(6)][-1] == 429, "a forged IP must not reset the limit"
+    assert login("10.1.1.1", **{"x-proxy-key": "proxy-test"}) == 401

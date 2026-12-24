@@ -9,7 +9,7 @@ from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="sentinel-test-"))
 os.environ.update(DATABASE_URL=os.getenv("TEST_DATABASE_URL") or f"sqlite:///{TMP / 'test.db'}", FEED_URL="", MODELS_DIR=str(TMP / "models"),
-                  BLOCKLIST_FILE=str(TMP / "blocklist.txt"), SESSION_SECRET="test-only", TRUST_PROXY="false",
+                  BLOCKLIST_FILE=str(TMP / "blocklist.txt"), SESSION_SECRET="test-only", PROXY_KEY="proxy-test",
                   COOKIE_SECURE="false", ADMIN_EMAIL="admin@example.test", ADMIN_PASSWORD="local-test-value")
 (TMP / "blocklist.txt").write_text("https://known-bad-site.com/login\n# comment\n")
 

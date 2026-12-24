@@ -26,7 +26,7 @@ API reference with all fields: `http://localhost:8000/docs`.
 
 | Endpoint | Access | Purpose |
 | --- | --- | --- |
-| `POST /api/v1/analyze` | Public, 30 a minute | `{"text": "..."}` to a scored, explained result |
+| `POST /api/v1/analyze` | Public, 60 a minute | `{"text": "..."}` to a scored, explained result |
 | `POST /api/v1/reports` | Public, 10 a minute | Report a scam or a wrong result |
 | `GET /api/v1/metrics` | Public | Saved evaluation results |
 | `GET /health` | Public | Database and detector status |
@@ -39,8 +39,8 @@ Every error has the shape `{"error": {"code": "...", "message": "..."}}`.
 
 ## For the frontend
 
-- Call the API from the Next.js server only, never from the browser. There is no CORS setting. Pass the `sentinel_session` cookie through, and append the visitor's IP to `X-Forwarded-For` with `TRUST_PROXY=true`.
-- Translate `advice_codes` and reason `code` into Bangla and English. Show `detail` as plain text.
+- Call the API from the Next.js server only, never from the browser. There is no CORS setting. Pass the `sentinel_session` cookie through, and send the visitor's IP in `X-Forwarded-For` together with `X-Proxy-Key`. `src/app/api/[...path]/route.ts` does this.
+- Translate `advice_codes` and reason `code` into Bangla and English. Show `detail` as plain text, except `LINK_FEATURE` (a feature name) and `SIMILAR_TO_KNOWN_SCAM` (a scam type), which are codes too.
 - `highlights` are positions in `masked_text`, counted in Unicode code points. In JavaScript use `Array.from(masked_text)`, because emoji take two units in a normal string.
 - Show `links[].display` as text, never as a clickable link.
 - A detector can be `unavailable` or `error`. Show it as missing, not as safe.
@@ -59,6 +59,13 @@ The weights in steps 2 and 3 are hand-set, not learned, because no dataset label
 
 Each model is shifted so that 0.40, the "suspicious" line, is the validation threshold that keeps its false alarms at 2% or less. The score ranks risk. It is not the percentage chance that a message is a scam.
 
+## Learning from decisions
+
+- **Scam** adds the riskiest link's host to the threat list at once, for 30 days. Shared hosts such as `t.me`, short links and official domains are never added.
+- **Genuine** removes the message's hosts from the list.
+- Decisions reach the models only through `python -m ml.pipeline --with-reviews`, which has a quality gate.
+- Set `FEED_URL` to refresh the OpenPhish feed every 12 hours, or run `python -m app.feed` once.
+
 ## Security
 
 - Submitted links are never opened or resolved.
@@ -73,4 +80,5 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 - Rate limits are held in memory, so run one worker.
 - Old messages are deleted on the first analysis of each day.
 - The official domain list in `app/rules.py` was written by hand. Confirm each entry before relying on it.
+- Tables are created at startup. Changing a column later needs a migration.
 - Voice calls, files and images are not analysed.
