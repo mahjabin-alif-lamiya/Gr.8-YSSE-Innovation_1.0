@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: process.env.BUILD_STANDALONE ? "standalone" : undefined, // small server for the Docker image
-  turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"] } } },
   async headers() {
     return [
       {

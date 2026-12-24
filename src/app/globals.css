@@ -1,4 +1,4 @@
-@import "tailwindcss" source("../");
+@import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -53,7 +53,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-hind), sans-serif;
+  --font-sans: "Noto Sans Bengali", "Nirmala UI", "Vrinda", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
