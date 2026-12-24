@@ -1,0 +1,31 @@
+{
+  "model_version": "1.1.0",
+  "trained_at": "2026-12-24T06:11:07+00:00",
+  "python": "3.14.10",
+  "scikit_learn": "1.10.0",
+  "lightgbm": "4.7.0",
+  "files": {
+    "text.joblib": "d843d78cff1eebdd1f76055d41f91d78991d8b7a7653cc32ae1b1cb902ef4b71",
+    "link.joblib": "86ade02ca3e129444c7b7ddd1b65c009f8213e267d547277ef4cb5870317b852",
+    "similarity.joblib": "083c9d69093151888cc3e88977a8fe64a5a1157b6fb66c670a4eb320af9811c1",
+    "anomaly.joblib": "d9bcca5816dc88d101c2ff447c174318445c85b9c530bb91986ded27de03764c"
+  },
+  "data": {
+    "bangalabarta": {
+      "file": "bangalabarta.zip",
+      "sha256": "6adb4902fedab7ea942d5b6c2e7e44fedcd16b82f4ad2dc1349aca80e70659ae"
+    },
+    "bttc": {
+      "file": "bttc.csv",
+      "sha256": "87367f60706f3179ab49a10eb4904b53bcbd7ecf9695e5549862fe307a43ab79"
+    },
+    "english": {
+      "file": "english.zip",
+      "sha256": "9bbf3188fdad81495d8e82825648b9b63b53fc86841a3d26c02629990b233cc3"
+    },
+    "phiusiil": {
+      "file": "phiusiil.zip",
+      "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a"
+    }
+  }
+}

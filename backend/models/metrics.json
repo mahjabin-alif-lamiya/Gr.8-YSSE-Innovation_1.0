@@ -1,0 +1,302 @@
+{
+  "model_version": "1.1.0",
+  "evaluated_at": "2026-12-24T06:10:57+00:00",
+  "note": "Second reading of the test set. Version 1.0.0 showed too many false alarms in the full system. The rules were then changed using the validation set only.",
+  "exact_duplicates_in_source": {
+    "bangalabarta": 1564,
+    "bttc": 0,
+    "english": 20
+  },
+  "link_shortcut_check": {
+    "n": 47096,
+    "tp": 19863,
+    "fp": 0,
+    "fn": 209,
+    "tn": 27024,
+    "precision": 1.0,
+    "recall": 0.9896,
+    "f1": 0.9948,
+    "fpr": 0.0
+  },
+  "text_model": {
+    "threshold": 0.4,
+    "at_fpr_cap": {
+      "n": 1002,
+      "tp": 69,
+      "fp": 23,
+      "fn": 3,
+      "tn": 907,
+      "precision": 0.75,
+      "recall": 0.9583,
+      "f1": 0.8415,
+      "fpr": 0.0247
+    },
+    "at_0.5": {
+      "n": 1002,
+      "tp": 69,
+      "fp": 19,
+      "fn": 3,
+      "tn": 911,
+      "precision": 0.7841,
+      "recall": 0.9583,
+      "f1": 0.8625,
+      "fpr": 0.0204
+    },
+    "by_source": {
+      "bangalabarta": {
+        "n": 107,
+        "tp": 36,
+        "fp": 7,
+        "fn": 3,
+        "tn": 61,
+        "precision": 0.8372,
+        "recall": 0.9231,
+        "f1": 0.878,
+        "fpr": 0.1029
+      },
+      "bttc": {
+        "n": 395,
+        "tp": 0,
+        "fp": 12,
+        "fn": 0,
+        "tn": 383,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "fpr": 0.0304
+      },
+      "english": {
+        "n": 500,
+        "tp": 33,
+        "fp": 4,
+        "fn": 0,
+        "tn": 463,
+        "precision": 0.8919,
+        "recall": 1.0,
+        "f1": 0.9429,
+        "fpr": 0.0086
+      },
+      "synthetic": {
+        "n": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "fpr": null
+      }
+    }
+  },
+  "link_model": {
+    "threshold": 0.4,
+    "at_fpr_cap": {
+      "n": 17539,
+      "tp": 1431,
+      "fp": 315,
+      "fn": 2987,
+      "tn": 12806,
+      "precision": 0.8196,
+      "recall": 0.3239,
+      "f1": 0.4643,
+      "fpr": 0.024
+    },
+    "at_0.5": {
+      "n": 17539,
+      "tp": 1237,
+      "fp": 125,
+      "fn": 3181,
+      "tn": 12996,
+      "precision": 0.9082,
+      "recall": 0.28,
+      "f1": 0.428,
+      "fpr": 0.0095
+    }
+  },
+  "systems": {
+    "rules_only": {
+      "n": 1002,
+      "tp": 4,
+      "fp": 2,
+      "fn": 68,
+      "tn": 928,
+      "precision": 0.6667,
+      "recall": 0.0556,
+      "f1": 0.1026,
+      "fpr": 0.0022
+    },
+    "text_model_only": {
+      "n": 1002,
+      "tp": 69,
+      "fp": 23,
+      "fn": 3,
+      "tn": 907,
+      "precision": 0.75,
+      "recall": 0.9583,
+      "f1": 0.8415,
+      "fpr": 0.0247
+    },
+    "full_system": {
+      "warned": {
+        "n": 1002,
+        "tp": 70,
+        "fp": 41,
+        "fn": 2,
+        "tn": 889,
+        "precision": 0.6306,
+        "recall": 0.9722,
+        "f1": 0.765,
+        "fpr": 0.0441
+      },
+      "high_risk": {
+        "n": 1002,
+        "tp": 54,
+        "fp": 7,
+        "fn": 18,
+        "tn": 923,
+        "precision": 0.8852,
+        "recall": 0.75,
+        "f1": 0.812,
+        "fpr": 0.0075
+      },
+      "score_at_least_40": {
+        "n": 1002,
+        "tp": 70,
+        "fp": 32,
+        "fn": 2,
+        "tn": 898,
+        "precision": 0.6863,
+        "recall": 0.9722,
+        "f1": 0.8046,
+        "fpr": 0.0344
+      },
+      "score_at_least_70": {
+        "n": 1002,
+        "tp": 70,
+        "fp": 16,
+        "fn": 2,
+        "tn": 914,
+        "precision": 0.814,
+        "recall": 0.9722,
+        "f1": 0.8861,
+        "fpr": 0.0172
+      },
+      "verdicts": {
+        "low_risk": 891,
+        "high_risk": 61,
+        "needs_review": 34,
+        "suspicious": 16
+      }
+    }
+  },
+  "unseen_scam_type": {
+    "prize": {
+      "n": 97,
+      "recall": 0.9691,
+      "rules_recall": 0.1649
+    },
+    "account_block": {
+      "n": 28,
+      "recall": 1.0,
+      "rules_recall": 0.3929
+    }
+  },
+  "fresh_links": {
+    "source": "OpenPhish",
+    "collected": "20261224",
+    "n": 58,
+    "recall_score_at_least_40": 0.3793
+  },
+  "edit_test": {
+    "n": 72,
+    "original": 0.9722,
+    "typo": {
+      "recall": 0.9583,
+      "drop_points": 1.4
+    },
+    "lookalike_letters": {
+      "recall": 0.9583,
+      "drop_points": 1.4
+    },
+    "invisible_characters": {
+      "recall": 0.9722,
+      "drop_points": 0.0
+    },
+    "extra_spaces": {
+      "recall": 0.9722,
+      "drop_points": 0.0
+    },
+    "shortened_link": {
+      "recall": 0.9722,
+      "drop_points": 0.0
+    }
+  },
+  "handwritten_check": {
+    "all": {
+      "n": 40,
+      "tp": 18,
+      "fp": 6,
+      "fn": 2,
+      "tn": 14,
+      "precision": 0.75,
+      "recall": 0.9,
+      "f1": 0.8182,
+      "fpr": 0.3
+    },
+    "bl": {
+      "n": 12,
+      "tp": 7,
+      "fp": 2,
+      "fn": 0,
+      "tn": 3,
+      "precision": 0.7778,
+      "recall": 1.0,
+      "f1": 0.875,
+      "fpr": 0.4
+    },
+    "bn": {
+      "n": 13,
+      "tp": 5,
+      "fp": 3,
+      "fn": 1,
+      "tn": 4,
+      "precision": 0.625,
+      "recall": 0.8333,
+      "f1": 0.7143,
+      "fpr": 0.4286
+    },
+    "en": {
+      "n": 15,
+      "tp": 6,
+      "fp": 1,
+      "fn": 1,
+      "tn": 7,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1": 0.8571,
+      "fpr": 0.125
+    }
+  },
+  "team_false_alarms": {},
+  "latency_ms": {
+    "n": 200,
+    "p50": 3.9,
+    "p95": 4.6
+  },
+  "data_sizes": {
+    "synthetic_training_rows": 165,
+    "messages": {
+      "train": 7236,
+      "val": 1018,
+      "calib": 1014,
+      "test": 1002
+    },
+    "links": {
+      "train": 122771,
+      "val": 17539,
+      "calib": 17539,
+      "test": 17539
+    }
+  }
+}

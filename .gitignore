@@ -10,3 +10,12 @@ coverage/
 .DS_Store
 .vscode/
 *.tsbuildinfo
+
+# Backend
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.db
+backend/ml/data/raw/
+backend/ml/data/team_*.csv
