@@ -33,15 +33,13 @@ def live(models_dir, data, tmp_path, monkeypatch):
     return folder
 
 
-def write_report(live, version, old=(0.90, 0.10), new=(0.90, 0.10), **change):
+def compared(monkeypatch, live, version, old=(0.90, 0.10), new=(0.90, 0.10), **change):
     def side(x):
         return {"warned": {"recall": x[0], "fpr": x[1]}}
 
     report = {"text_model_sha256": {"old": sha256(live / TEXT[0]), "new": sha256(P.CANDIDATES / version / TEXT[0])},
               "sets": {n: {"old": side(old), "new": side(new)} for n in P.UNSEEN_SETS}} | change
-    folder = P.REPORTS / version
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "comparison.json").write_text(json.dumps(report))
+    monkeypatch.setattr(P, "compare", lambda *a: report)
 
 
 def test_default_retraining_changes_nothing(live):
@@ -67,11 +65,21 @@ def test_replacement_trains_a_candidate_away_from_the_live_models(live):
     assert set(Engine(P.CANDIDATES / "9.0").models) == set(ARTIFACTS)
 
 
-def test_replacement_needs_a_candidate_and_a_report(live):
+def test_replacement_needs_a_candidate(live):
     before = hashes(live)
-    assert not P.run("9.0", promote=True, replace_text=True)  # no candidate
+    assert not P.run("9.0", promote=True, replace_text=True)
+    assert hashes(live) == before
+
+
+def test_a_saved_report_is_never_trusted(live, monkeypatch):
+    """A perfect report on disk changes nothing: the comparison runs again."""
     P.run("9.0", replace_text=True)
-    assert not P.run("9.0", promote=True, replace_text=True)  # no report
+    before = hashes(live)
+    compared(monkeypatch, live, "9.0")
+    (P.REPORTS / "9.0").mkdir(parents=True)
+    (P.REPORTS / "9.0" / "comparison.json").write_text(json.dumps(P.compare()))
+    compared(monkeypatch, live, "9.0", new=(0.50, 0.50))
+    assert not P.run("9.0", promote=True, replace_text=True)
     assert hashes(live) == before
 
 
@@ -79,17 +87,17 @@ def test_replacement_needs_a_candidate_and_a_report(live):
     {"new": (0.80, 0.10)}, {"new": (0.90, 0.12)}, {"sets": {}},
     {"text_model_sha256": {"old": "x", "new": "x"}},
 ])
-def test_a_bad_report_cannot_replace_anything(live, bad):
+def test_a_bad_comparison_cannot_replace_anything(live, monkeypatch, bad):
     P.run("9.0", replace_text=True)
     before = hashes(live)
-    write_report(live, "9.0", **bad)
+    compared(monkeypatch, live, "9.0", **bad)
     assert not P.run("9.0", promote=True, replace_text=True)
     assert hashes(live) == before
 
 
 def test_replacement_releases_the_reviewed_files(live, monkeypatch):
     P.run("9.0", replace_text=True)
-    write_report(live, "9.0")
+    compared(monkeypatch, live, "9.0")
     monkeypatch.setattr(P.T, "train_text", lambda *a, **k: pytest.fail("trained again after the review"))
     assert P.run("9.0", promote=True, replace_text=True)
     assert hashes(live) == hashes(P.CANDIDATES / "9.0")
@@ -99,7 +107,7 @@ def test_replacement_releases_the_reviewed_files(live, monkeypatch):
 def test_a_failed_gate_changes_nothing(live, monkeypatch, replace_text):
     if replace_text:
         P.run("9.0", replace_text=True)
-        write_report(live, "9.0")
+        compared(monkeypatch, live, "9.0")
     before = hashes(live)
     monkeypatch.setattr(P, "gate", lambda *a: {"gate": False})
     assert not P.run("9.0", promote=True, replace_text=replace_text)
@@ -123,14 +131,13 @@ def test_flags_default_to_keeping_the_text_model():
     assert not P.arguments(["--version", "9.0", "--promote", "--keep-text"]).replace_text
 
 
-def test_the_rejected_1_2_0_text_model_would_be_refused(tmp_path):
+def test_the_rejected_1_2_0_text_model_would_be_refused():
     """The real report about it, with the file hashes that reports now carry."""
     candidate = MODELS.parent / "ml" / "candidate-text-1.2.0"
     approved = MODELS.parent / "ml" / "baseline-1.1.0"
     report = json.loads((MODELS.parent / "ml" / "reports" / "1.2.0-candidate" / "comparison.json").read_text())
     report["text_model_sha256"] = {"old": sha256(approved / TEXT[0]), "new": sha256(candidate / TEXT[0])}
-    (tmp_path / "r.json").write_text(json.dumps(report))
-    checks = P.replacement_checks(tmp_path / "r.json", candidate, approved)
+    checks = P.replacement_checks(report, candidate, approved)
     assert [k for k, ok in checks.items() if not ok and "false alarms" in k] and not all(checks.values())
 
 

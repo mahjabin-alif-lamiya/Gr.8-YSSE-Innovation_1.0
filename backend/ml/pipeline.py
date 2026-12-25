@@ -4,11 +4,10 @@
     python -m ml.pipeline --version 1.3.0 --promote       # replace the live models if every check passes
     python -m ml.pipeline --version 1.3.0 --with-reviews  # also learn from cases an administrator resolved
 
-The approved text model always stays, unless it is replaced on purpose in three steps:
+The approved text model always stays, unless it is replaced on purpose in two steps:
 
     python -m ml.pipeline --version 1.3.0 --replace-text  # train a candidate in ml/candidates/1.3.0
-    python -m ml.compare --old . --models ml/candidates/1.3.0 --out ml/reports/1.3.0
-    python -m ml.pipeline --version 1.3.0 --replace-text --promote  # needs a good report about that exact candidate
+    python -m ml.pipeline --version 1.3.0 --replace-text --promote  # compare it on unseen data, release if it holds
 """
 from __future__ import annotations
 
@@ -25,6 +24,7 @@ import pandas as pd
 from app import config
 from app.detectors import ARTIFACTS, Engine, sha256
 from ml import train as T
+from ml.compare import compare
 from ml.synthetic import make as synthetic_examples
 
 DATA = Path(__file__).parent / "data"
@@ -83,17 +83,13 @@ def gate(engine: Engine, msgs: pd.DataFrame, models: dict, live: Engine | None) 
     return checks
 
 
-def replacement_checks(report: Path, candidate: Path, approved: Path) -> dict[str, bool]:
+def replacement_checks(found: dict, candidate: Path, approved: Path) -> dict[str, bool]:
     """May this candidate text model replace the approved one?
 
     The validation part comes from the same sources as the training data and missed what went wrong with the 1.2.0
-    candidate. So a comparison on unseen data is required, made with exactly these two files.
+    candidate. So `found` must be a comparison on unseen data, made with exactly these two files.
     """
-    try:
-        found = json.loads(report.read_text())
-        about, sets = found["text_model_sha256"], found["sets"]
-    except (OSError, ValueError, KeyError):
-        return {f"a comparison report from ml/compare.py exists at {report}": False}
+    about, sets = found["text_model_sha256"], found["sets"]
     text = ARTIFACTS["text_model"]
     checks = {"the report is about this candidate": about["new"] == sha256(candidate / text),
               "the report compares with the approved text model": about["old"] == sha256(approved / text)}
@@ -174,8 +170,11 @@ def run(version: str, promote: bool = False, with_reviews: bool = False, replace
             return False
         engine = Engine(candidate)
         checks = {f"candidate loads as version {version}": engine.version == version and set(engine.models) == set(ARTIFACTS)}
-        checks |= replacement_checks(REPORTS / version / "comparison.json", candidate, config.MODELS_DIR)
-        if not passed(checks) or not passed(gate(engine, load_data(False)[1], engine.models, live)):
+        if not passed(checks):
+            return False
+        # Measured here and now. A saved report could be old or edited, so none is ever read.
+        found = compare(config.BACKEND, config.MODELS_DIR, candidate, REPORTS / version)
+        if not passed(replacement_checks(found, candidate, config.MODELS_DIR)) or not passed(gate(engine, load_data(False)[1], engine.models, live)):
             return False
         release(candidate, version)
         return True
@@ -206,7 +205,7 @@ def run(version: str, promote: bool = False, with_reviews: bool = False, replace
         T.save_metrics(staging, measure(version, engine, models, msgs, links, raw_links, replace_text))
         if replace_text:
             shutil.copytree(staging, candidate, dirs_exist_ok=True)
-            print(f"Candidate saved in {candidate}. The live models are unchanged. Compare it with ml/compare.py next.")
+            print(f"Candidate saved in {candidate}. The live models are unchanged. Add --promote to compare it on unseen data and release it.")
         else:
             release(staging, version)
     return True

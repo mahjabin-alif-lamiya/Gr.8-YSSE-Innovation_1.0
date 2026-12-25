@@ -20,6 +20,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 DATA = Path(__file__).parent / "data"
 RAW = DATA / "raw"
+# The unseen sets a new text model is judged on. A different file would make the comparison meaningless.
+SEALED = {"financial_scams": "58ec802e4de8768643e3be0badbaedb3ae5017a273e8f3898e72f6a29cbc96ad",
+          "bangla_ham": "1234921d08380ce9aa0ccf411777cb85948c28fbaceb26ec8a7201a00d4a788d"}
 HOSTS = ("web.app", "github.io", "weebly.com", "blogspot.com", "netlify.app", "vercel.app", "pages.dev", "r2.dev")
 
 # Runs inside either version, so it may only use what both have.
@@ -74,6 +77,8 @@ def message_sets(dropped: dict) -> pd.DataFrame:
         if path is None:
             print(f"skipped, no file: {name}")
             continue
+        if stem in SEALED and T.file_hash(path) != SEALED[stem]:
+            sys.exit(f"{path} is not the published file")
         T.LABELS[stem] = labels
         new = T.clean_messages(T.load_messages(path, stem))
         # Anything nearly identical to a message we already had would test memory, not judgement.
@@ -140,28 +145,23 @@ def report(df: pd.DataFrame) -> dict:
     return out
 
 
-def main() -> None:
-    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    cli.add_argument("--old", type=Path, required=True)
-    cli.add_argument("--models", type=Path, default=Path("models"), help="models of the new version")
-    cli.add_argument("--out", type=Path, required=True)
-    a = cli.parse_args()
+def compare(old_code: Path, old_models: Path, new_models: Path, out: Path) -> dict:
+    """Run both versions on every set, save the report and return it."""
     from app.detectors import sha256
 
     dropped: dict = {}
     df = pd.concat([message_sets(dropped), link_sets()], ignore_index=True)
     latency = {}
-    for side, folder, models in (("old", a.old, a.old / "models"), ("new", Path.cwd(), a.models)):
+    for side, folder, models in (("old", old_code, old_models), ("new", Path(__file__).parent.parent, new_models)):
         res = run_side(folder.resolve(), models.resolve(), df.raw.tolist())
         df[f"{side}_score"], df[f"{side}_verdict"] = res.score, res.verdict
         latency[side] = {"n": len(res), "p50": round(res.ms.median(), 1), "p95": round(res.ms.quantile(0.95), 1)}
-    a.out.mkdir(parents=True, exist_ok=True)
-    # ml/pipeline.py accepts a report only for the exact files it was made with.
-    hashes = {side: sha256(models / "text.joblib") for side, models in (("old", a.old / "models"), ("new", a.models))}
+    out.mkdir(parents=True, exist_ok=True)
+    hashes = {side: sha256(models / "text.joblib") for side, models in (("old", old_models), ("new", new_models))}
     result = {"text_model_sha256": hashes, "sets": report(df), "copies": dropped, "latency_ms": latency}
-    (a.out / "comparison.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    (out / "comparison.json").write_text(json.dumps(result, indent=2, ensure_ascii=False))
     # The performance page shows these two, and only this script measures them.
-    released = a.models / "metrics.json"
+    released = new_models / "metrics.json"
     metrics = json.loads(released.read_text())
     fresh = df[df.set == "OpenPhish, domains never seen before"]
     metrics["fresh_links"] = {"source": "OpenPhish", "collected": "20261225", "n": len(fresh),
@@ -169,11 +169,21 @@ def main() -> None:
     metrics["latency_ms"] = {k: float(v) for k, v in latency["new"].items()}
     released.write_text(json.dumps(metrics, indent=2, ensure_ascii=False))
     df.to_csv(RAW / "comparison_rows.csv", index=False)  # full texts stay in the ignored folder
+    return result
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--old", type=Path, required=True)
+    cli.add_argument("--models", type=Path, default=Path("models"), help="models of the new version")
+    cli.add_argument("--out", type=Path, required=True)
+    a = cli.parse_args()
+    result = compare(a.old, a.old / "models", a.models, a.out)
     for name, r in result["sets"].items():
         o, n = r["old"]["warned"], r["new"]["warned"]
         print(f"{name} ({r['scams']} scams, {r['legitimate']} legitimate): recall {o['recall']} -> {n['recall']}, "
               f"false alarms {o['fpr']} -> {n['fpr']}, F1 {o['f1']} -> {n['f1']}, fixed {r['fixed']}, broken {r['broken']}")
-    print(latency)
+    print(result["latency_ms"])
 
 
 if __name__ == "__main__":

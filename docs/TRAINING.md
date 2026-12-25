@@ -60,19 +60,19 @@ Release them if every check passes, then restart the API. The text model and its
 .venv/bin/python -m ml.pipeline --version 1.3.0 --replace-text
 ```
 
-2. Compare it with the live models on data that was never used for training. The two message sets below have already been read, so collect new messages first if you can.
-
-```bash
-.venv/bin/python -m ml.compare --old . --models ml/candidates/1.3.0 --out ml/reports/1.3.0
-```
-
-3. Release that exact candidate.
+2. Compare that exact candidate with the live models and release it if it holds.
 
 ```bash
 .venv/bin/python -m ml.pipeline --version 1.3.0 --replace-text --promote
 ```
 
-Step 3 trains nothing. It refuses unless the validation checks pass and the report from step 2 names these exact files, by SHA-256, and covers both the financial scams dataset and the genuine Bangla SMS. On each of them, recall may not fall and false alarms may not rise by more than 1 point. The 1.2.0 text candidate fails this check. A failed check leaves the live models as they are. `--replace-text` cannot be combined with `--keep-text`.
+Step 2 trains nothing. It measures both models itself, on the financial scams dataset and the genuine Bangla SMS, and first checks the SHA-256 of both files. It never reads a saved report, so an old or edited report cannot release a model. On each dataset, recall may not fall and false alarms may not rise by more than 1 point. A failed check leaves the live models as they are. Both sets have already been read, so collect new messages first if you can. `--replace-text` cannot be combined with `--keep-text`.
+
+To see the comparison without releasing anything:
+
+```bash
+.venv/bin/python -m ml.compare --old . --models ml/candidates/1.3.0 --out ml/reports/1.3.0
+```
 
 Every 1.x version uses the same message split, stored in `ml/data/message_split.csv`. A message that was once tested is never trained on.
 
@@ -157,6 +157,7 @@ How to read this:
 - **Recall on the unseen-domain subset rose from 41.9% (18 of 43) to 55.8% (24 of 43).** This is a different result, not a second reading of the one above. The subset holds the links from the same list whose domain is in none of our link data. It is the fairer test of new domains, but 43 links is a small number. Quote each figure with its own count.
 - **The new English and Bangla scam dataset is hard for both versions:** 87 of 204 genuine messages got a warning. Nearly all were yellow, 4 were red. This is the most honest picture of the text model on messages from a new source.
 - **Banglish is not solved.** The Banglish row is Bangla test messages converted by a program, not messages people wrote. False alarms there are high.
+- **Banglish written by people:** on 4,000 public comments (BnSentMix), 8.4% were marked suspicious or high risk (95% range 7.5% to 9.2%), 7 of them high risk, and another 5.8% went to a person. These are online comments, not SMS, and assumed to be genuine. They have no scam labels, so they do not show how many Banglish scams are caught. Repeat with `python -m ml.human_banglish`.
 - Speed: 95% of 200 inputs finished within 12.8 ms (1.1.0: 17.4 ms), measured one after the other while the development Mac was busy with other work. Treat the two versions as equally fast.
 - **Memory, whole application:** 260.9 MiB of the 512 MiB limit in GitHub Actions on 25 December 2026, read with `docker stats` right after four pages, the metrics call and 40 analyses. The container (Next.js, API and models, with SQLite) was started with `--memory 512m` and was not killed. Every CI run now also prints the peak.
 - **Memory, detectors alone:** peak rose from 180 MB to 270 MB on the development Mac, because of the letter patterns. This is a different measurement and says nothing about the 512 MB limit by itself.
