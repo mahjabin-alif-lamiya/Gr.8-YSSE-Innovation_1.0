@@ -2,24 +2,24 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f2f6f5;
-  --foreground: #10211f;
+  --background: #f7faf9;
+  --foreground: #10263a;
   --card: #ffffff;
-  --card-foreground: #10211f;
+  --card-foreground: #10263a;
   --popover: #ffffff;
-  --popover-foreground: #10211f;
-  --primary: #0f5c60;
+  --popover-foreground: #10263a;
+  --primary: #087f82;
   --primary-foreground: #ffffff;
-  --secondary: #e3eceb;
-  --secondary-foreground: #17403f;
-  --muted: #e9efee;
-  --muted-foreground: #51655f;
-  --accent: #dfeae8;
-  --accent-foreground: #17403f;
-  --destructive: #b42828;
-  --border: #d2dedb;
-  --input: #a9bcb7;
-  --ring: #0f7c80;
+  --secondary: #e2f2ee;
+  --secondary-foreground: #13524f;
+  --muted: #edf3f1;
+  --muted-foreground: #5c706f;
+  --accent: #d7eeea;
+  --accent-foreground: #124d4b;
+  --destructive: #b4232b;
+  --border: #d6e3e0;
+  --input: #b8cbc7;
+  --ring: #16a3a2;
   --low: #0b8f5a;
   --review: #5b5bd6;
   --suspicious: #d98200;
@@ -28,24 +28,24 @@
 }
 
 .dark {
-  --background: #0c1716;
-  --foreground: #e4eeec;
-  --card: #12201f;
-  --card-foreground: #e4eeec;
-  --popover: #172826;
-  --popover-foreground: #e4eeec;
-  --primary: #6cc5c4;
-  --primary-foreground: #06201f;
-  --secondary: #1d302e;
-  --secondary-foreground: #d3e5e2;
-  --muted: #1a2b29;
-  --muted-foreground: #9db3ae;
-  --accent: #213634;
-  --accent-foreground: #e4eeec;
-  --destructive: #e5484d;
-  --border: #263b38;
-  --input: #46605b;
-  --ring: #6cc5c4;
+  --background: #091923;
+  --foreground: #e8f3f2;
+  --card: #102633;
+  --card-foreground: #e8f3f2;
+  --popover: #142d38;
+  --popover-foreground: #e8f3f2;
+  --primary: #65d0c2;
+  --primary-foreground: #08252a;
+  --secondary: #173b43;
+  --secondary-foreground: #d4f1eb;
+  --muted: #142c36;
+  --muted-foreground: #a2bfbe;
+  --accent: #1a4650;
+  --accent-foreground: #e8f3f2;
+  --destructive: #f06a71;
+  --border: #29434d;
+  --input: #47656b;
+  --ring: #65d0c2;
   --low: #12a86b;
   --review: #7f7ff0;
   --suspicious: #c98500;
@@ -54,6 +54,9 @@
 
 @theme inline {
   --font-sans: "Noto Sans Bengali", "Nirmala UI", "Vrinda", ui-sans-serif, system-ui, sans-serif;
+  /* Desktop navigation must stay visible at a 1280px window even when a
+     classic scrollbar shrinks the layout viewport below Tailwind's 1280px xl. */
+  --breakpoint-xl: 1240px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -84,10 +87,53 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground font-sans; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
   h1, h2, h3 { text-wrap: balance; }
+  button, a, input, textarea, select { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ===== Homepage motion (SentinelAI landing) — CSS + IntersectionObserver only ===== */
+
+/* Hero entrance: text and visual fade/slide in on load. */
+@keyframes sa-hero-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-enter { animation: sa-hero-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+@keyframes sa-guardian-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.hero-guardian { animation: sa-guardian-float 5.5s ease-in-out infinite; }
+
+/* Scroll reveal: the .reveal class is only added by JS after mount, so
+   content stays visible if scripting or the observer never runs. */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.is-shown { opacity: 1; transform: none; }
+
+/* Checkmark points stagger in with their section (scoped under .reveal). */
+.reveal .pt-item { opacity: 0; transform: translateX(-10px); transition: opacity 0.45s ease, transform 0.45s ease; }
+.reveal.is-shown .pt-item { opacity: 1; transform: none; }
+
+/* Subtle illustration movement. */
+@keyframes sa-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-soft { animation: none; }
+
+@keyframes sa-glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.85; }
+}
+.glow-pulse { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter, .hero-guardian, .float-soft, .glow-pulse { animation: none !important; }
+  .reveal, .reveal .pt-item { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

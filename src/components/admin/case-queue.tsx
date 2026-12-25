@@ -126,6 +126,18 @@ function CaseDetail({ item, decisions, onDone }: { item: AlertCase; decisions: R
         <ScoreScale score={a.score} verdict={a.verdict} />
         <MarkedMessage result={a} />
         <Reasons reasons={a.reasons} />
+        {item.reports.length > 0 && (
+          <div className="space-y-3 border-t pt-5">
+            <h3 className="font-semibold">{t("ব্যবহারকারীর রিপোর্ট", "User reports")}</h3>
+            {item.reports.map((report, index) => (
+              <div key={`${report.created_at}-${index}`} className="rounded-lg border bg-muted/30 p-3 text-sm">
+                <p className="font-medium">{report.reason}</p>
+                {report.comment && <p className="mt-1 text-muted-foreground">{report.comment}</p>}
+                <p className="mt-1 text-xs text-muted-foreground">{date(report.created_at)}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <div>
           <h3 className="mb-2 font-semibold">{t("কোন পরীক্ষা কী বলেছে", "What each check said")}</h3>
           <Detectors detectors={a.detectors} />

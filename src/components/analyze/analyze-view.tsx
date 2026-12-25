@@ -16,12 +16,15 @@ import { MAX_CHARS, type Analysis } from "@/schemas/api";
 import { takeShared } from "@/lib/shared";
 import { InstallButton } from "./install-button";
 import { ReportForm } from "./report-form";
+import { useAccount } from "@/components/providers/account-provider";
 
 export function AnalyzeView() {
   const { t, num, label, errorText } = useLanguage();
+  const { account } = useAccount();
   const [text, setText] = useState("");
   const [state, setState] = useState<{ loading: boolean; error?: unknown; result?: Analysis }>({ loading: false });
   const resultRef = useRef<HTMLElement>(null);
+  const [saveState, setSaveState] = useState<"idle"|"saving"|"saved"|"error">("idle");
 
   async function check(message: string) {
     setState({ loading: true });
@@ -112,6 +115,7 @@ export function AnalyzeView() {
             {result.advice_codes.map((code) => <li key={code}>{label(ADVICE, code)}</li>)}
           </ul>
           <div className="mt-6 max-w-md"><ScoreScale score={result.score} verdict={result.verdict} /></div>
+          {result.id && result.saved && account && <Button className="mt-5" variant="outline" disabled={saveState === "saving" || saveState === "saved"} onClick={async()=>{setSaveState("saving");try{await api.saveHistory(result.id!);setSaveState("saved")}catch{setSaveState("error")}}}>{saveState === "saved" ? t("সংরক্ষিত হয়েছে","Saved") : saveState === "error" ? t("আবার চেষ্টা করুন","Try again") : t("History-তে save করুন","Save to history")}</Button>}
 
           <div className="mt-6 space-y-7">
             <div>

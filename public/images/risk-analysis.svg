@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" role="img" aria-label="A Bangladeshi man with glasses at a desk pointing at a large floating security assessment panel that shows a risk gauge, bar chart, warning badge and an explanation lightbulb, with a protective shield nearby.">
+  <!--
+    SentinelAI — "Risk Analysis" editorial illustration
+    Original artwork, companion to message-check.svg.
+    Palette: navy, teal, mint, warm neutrals on a soft pastel ground.
+    Landscape 4:3. No text inside the illustration.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#edf8f3"/>
+      <stop offset="0.62" stop-color="#f4f6ee"/>
+      <stop offset="1" stop-color="#fbf4ea"/>
+    </linearGradient>
+    <radialGradient id="glowMint" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8be3c8" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#8be3c8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#8be3c8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2a541" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f2a541" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldG" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#e3fbf3"/>
+      <stop offset="0.45" stop-color="#a8ecd7"/>
+      <stop offset="1" stop-color="#3fbca9"/>
+    </linearGradient>
+    <linearGradient id="skinG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0c9a0"/>
+      <stop offset="1" stop-color="#dda873"/>
+    </linearGradient>
+    <linearGradient id="hairG" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#1c3a4d"/>
+      <stop offset="1" stop-color="#0d1f2c"/>
+    </linearGradient>
+    <linearGradient id="shirtG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f3e7"/>
+      <stop offset="1" stop-color="#e8d9c2"/>
+    </linearGradient>
+    <linearGradient id="deskTopG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9c69d"/>
+      <stop offset="1" stop-color="#cda276"/>
+    </linearGradient>
+    <linearGradient id="deskFrontG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c28f61"/>
+      <stop offset="1" stop-color="#a5714a"/>
+    </linearGradient>
+    <linearGradient id="panelG" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3faf7"/>
+    </linearGradient>
+    <pattern id="motif" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M26 9 L34 26 L26 43 L18 26 Z" fill="#0e7c86" opacity="0.28"/>
+      <circle cx="7" cy="7" r="2.6" fill="#0e7c86" opacity="0.5"/>
+      <circle cx="45" cy="45" r="2.6" fill="#0e7c86" opacity="0.5"/>
+      <circle cx="45" cy="7" r="1.6" fill="#d98a6a" opacity="0.55"/>
+      <circle cx="7" cy="45" r="1.6" fill="#d98a6a" opacity="0.55"/>
+    </pattern>
+    <filter id="shadowLg" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="20" stdDeviation="26" flood-color="#0d2b3e" flood-opacity="0.16"/>
+    </filter>
+    <filter id="shadowMd" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0d2b3e" flood-opacity="0.18"/>
+    </filter>
+    <filter id="shadowSm" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#0d2b3e" flood-opacity="0.16"/>
+    </filter>
+    <filter id="blurSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <!-- ================= BACKGROUND ================= -->
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <circle cx="360" cy="330" r="300" fill="#d9f4ea" opacity="0.5"/>
+  <circle cx="1320" cy="880" r="260" fill="#f8ead8" opacity="0.55"/>
+  <ellipse cx="1460" cy="220" rx="300" ry="240" fill="#e3f5ee" opacity="0.6"/>
+  <ellipse cx="200" cy="900" rx="300" ry="240" fill="#f6ecdd" opacity="0.55"/>
+
+  <!-- decorative floating dots -->
+  <g>
+    <circle cx="700" cy="120" r="7" fill="#8be3c8" opacity="0.9"/>
+    <circle cx="760" cy="640" r="5" fill="#0e7c86" opacity="0.5"/>
+    <circle cx="1540" cy="520" r="7" fill="#8be3c8" opacity="0.7"/>
+    <circle cx="90" cy="480" r="7" fill="#0e7c86" opacity="0.35"/>
+    <circle cx="1480" cy="640" r="6" fill="#0e7c86" opacity="0.4"/>
+    <circle cx="660" cy="860" r="6" fill="#0d2b3e" opacity="0.25"/>
+    <circle cx="240" cy="150" r="5" fill="#d98a6a" opacity="0.5"/>
+    <path d="M660 300 l7 7 -7 7 -7 -7 Z" fill="#8be3c8" opacity="0.85"/>
+    <path d="M770 520 l6 6 -6 6 -6 -6 Z" fill="#0e7c86" opacity="0.4"/>
+    <path d="M120 700 l6 6 -6 6 -6 -6 Z" fill="#d98a6a" opacity="0.6"/>
+    <path d="M1530 780 l6 6 -6 6 -6 -6 Z" fill="#0e7c86" opacity="0.45"/>
+  </g>
+
+  <!-- ================= CHARACTER ================= -->
+  <g filter="url(#shadowLg)">
+    <!-- torso: cream shirt -->
+    <path d="M252 914 C266 778 322 700 414 668 L546 668 C638 702 692 780 706 914 Z" fill="url(#shirtG)"/>
+    <path d="M252 914 C266 778 322 700 414 668 L546 668 C638 702 692 780 706 914 Z" fill="url(#motif)" opacity="0.5"/>
+    <!-- fabric folds -->
+    <path d="M330 768 C350 818 354 872 346 914" stroke="#c9b696" stroke-width="7" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <path d="M630 776 C648 826 652 874 646 914" stroke="#c9b696" stroke-width="7" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <!-- collar + placket -->
+    <path d="M416 668 L478 742 L544 670" fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M478 742 L478 914" stroke="#d9c9ad" stroke-width="6" fill="none"/>
+    <circle cx="478" cy="790" r="7" fill="#0e7c86"/>
+    <circle cx="478" cy="838" r="7" fill="#0e7c86"/>
+    <!-- neck -->
+    <path d="M432 575 L432 686 L526 686 L520 575 Z" fill="url(#skinG)"/>
+    <path d="M432 575 L520 575 L518 616 C490 642 460 640 434 618 Z" fill="#c98f5f" opacity="0.55"/>
+
+    <!-- head -->
+    <g>
+      <!-- ear -->
+      <ellipse cx="571" cy="496" rx="17" ry="26" fill="url(#skinG)"/>
+      <path d="M569 488 C577 494 577 506 570 511" stroke="#c98f5f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- face -->
+      <path d="M362 478 C362 386 400 332 464 332 C528 332 566 388 566 472 C566 544 536 598 472 608 C416 616 370 562 362 478 Z" fill="url(#skinG)"/>
+      <!-- cheek / jaw shading -->
+      <path d="M516 412 C548 448 552 522 520 570 C504 592 480 604 456 606 C510 604 544 562 552 504 C558 462 546 430 516 412 Z" fill="#c98f5f" opacity="0.5"/>
+      <ellipse cx="414" cy="522" rx="32" ry="23" fill="#e8a06a" opacity="0.4"/>
+      <!-- short hair -->
+      <path d="M358 484 C346 382 392 306 466 304 C544 302 584 364 576 466 C570 440 558 416 542 404 C526 428 488 444 446 436 C414 430 382 452 358 484 Z" fill="url(#hairG)"/>
+      <path d="M382 396 C410 354 460 336 508 350" stroke="#2f566e" stroke-width="9" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M541 406 C556 430 562 458 561 484 L546 480 C548 452 546 426 541 406 Z" fill="url(#hairG)"/>
+      <!-- eyebrows -->
+      <path d="M404 456 C422 442 446 440 464 448" stroke="#14293a" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M492 450 C508 440 524 441 534 450" stroke="#14293a" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <!-- eyes: gaze right toward the assessment panel -->
+      <path d="M404 488 C416 472 440 472 452 486 C442 502 416 504 404 488 Z" fill="#ffffff"/>
+      <path d="M486 482 C498 467 521 467 532 480 C522 496 498 497 486 482 Z" fill="#ffffff"/>
+      <circle cx="432" cy="486" r="9.5" fill="#14293a"/>
+      <circle cx="513" cy="480" r="9.5" fill="#14293a"/>
+      <circle cx="436" cy="482" r="3.2" fill="#ffffff"/>
+      <circle cx="517" cy="476" r="3.2" fill="#ffffff"/>
+      <path d="M404 488 C416 473 440 473 452 486" stroke="#14293a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M486 482 C498 468 521 468 532 480" stroke="#14293a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- glasses -->
+      <g stroke="#0d2b3e" stroke-width="8" fill="none" stroke-linejoin="round">
+        <rect x="394" y="462" width="72" height="56" rx="18" fill="#dff3ee" fill-opacity="0.35"/>
+        <rect x="476" y="456" width="72" height="56" rx="18" fill="#dff3ee" fill-opacity="0.35"/>
+        <path d="M466 484 h10"/>
+        <path d="M394 480 L364 492"/>
+        <path d="M548 474 L566 486"/>
+      </g>
+      <!-- nose -->
+      <path d="M488 486 C498 510 504 526 494 534 C487 540 478 538 473 533" stroke="#c98f5f" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <!-- confident smile -->
+      <path d="M438 562 C460 578 494 576 514 556" stroke="#a96f46" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M444 566 C464 580 492 578 508 562" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.35"/>
+    </g>
+
+    <!-- POINTING arm reaching up-right toward the panel -->
+    <path d="M546 700 C600 718 630 648 668 560"
+          fill="none" stroke="url(#shirtG)" stroke-width="74" stroke-linecap="round"/>
+    <path d="M552 714 C600 732 626 664 662 578"
+          fill="none" stroke="#d9c9ad" stroke-width="74" stroke-linecap="round" opacity="0.5"/>
+    <rect x="642" y="536" width="68" height="44" rx="20" fill="#0e7c86" transform="rotate(-32 676 558)"/>
+    <!-- pointing hand: palm + extended index finger -->
+    <g filter="url(#shadowSm)">
+      <ellipse cx="706" cy="536" rx="40" ry="36" fill="url(#skinG)"/>
+      <rect x="690" y="446" width="30" height="76" rx="15" fill="url(#skinG)" transform="rotate(24 705 484)"/>
+      <rect x="726" y="508" width="56" height="28" rx="14" fill="#e8b98d" transform="rotate(-18 754 522)"/>
+      <rect x="720" y="540" width="52" height="27" rx="13.5" fill="#dda873" transform="rotate(-10 746 553)"/>
+      <rect x="710" y="566" width="46" height="26" rx="13" fill="#d19a68" transform="rotate(-4 733 579)"/>
+    </g>
+
+    <!-- LEFT arm resting down to the desk -->
+    <path d="M312 706 C258 780 262 866 322 902"
+          fill="none" stroke="url(#shirtG)" stroke-width="74" stroke-linecap="round"/>
+    <path d="M316 720 C268 790 272 862 326 894"
+          fill="none" stroke="#d9c9ad" stroke-width="74" stroke-linecap="round" opacity="0.5"/>
+    <rect x="300" y="876" width="66" height="44" rx="20" fill="#0e7c86" transform="rotate(66 333 898)"/>
+  </g>
+
+  <!-- his LEFT hand on the desk (after the desk) -->
+  <!-- drawn with desk group below -->
+
+  <!-- ================= DESK ================= -->
+  <g>
+    <ellipse cx="620" cy="922" rx="400" ry="30" fill="#8a5a35" opacity="0.18" filter="url(#blurSoft)"/>
+    <rect x="0" y="900" width="1600" height="78" fill="url(#deskTopG)"/>
+    <rect x="0" y="900" width="1600" height="8" fill="#f4dcb8" opacity="0.8"/>
+    <rect x="0" y="978" width="1600" height="222" fill="url(#deskFrontG)"/>
+    <path d="M0 978 H1600" stroke="#8f6039" stroke-width="4" opacity="0.5"/>
+    <!-- wood grain -->
+    <path d="M40 1046 C240 1034 400 1060 620 1048" stroke="#8f6039" stroke-width="4" fill="none" opacity="0.3"/>
+    <path d="M980 1112 C1180 1098 1380 1124 1560 1110" stroke="#8f6039" stroke-width="4" fill="none" opacity="0.3"/>
+    <path d="M120 1156 C320 1144 520 1168 760 1156" stroke="#8f6039" stroke-width="4" fill="none" opacity="0.25"/>
+    <!-- drawer -->
+    <rect x="560" y="1030" width="330" height="120" rx="16" fill="#b58054"/>
+    <rect x="560" y="1030" width="330" height="120" rx="16" fill="none" stroke="#8f6039" stroke-width="4" opacity="0.6"/>
+    <circle cx="692" cy="1092" r="12" fill="#f7efe2"/>
+    <circle cx="692" cy="1092" r="5" fill="#cda276"/>
+
+    <!-- his left hand flat on the desk -->
+    <ellipse cx="340" cy="930" rx="44" ry="27" fill="url(#skinG)"/>
+    <rect x="352" y="908" width="104" height="24" rx="12" fill="url(#skinG)"/>
+    <rect x="356" y="934" width="96" height="23" rx="11.5" fill="#e8b98d"/>
+    <rect x="362" y="958" width="86" height="22" rx="11" fill="#dda873"/>
+    <path d="M404 918 h6 M406 944 h6" stroke="#c98f5f" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+
+    <!-- cup -->
+    <g filter="url(#shadowSm)">
+      <path d="M766 872 h84 v40 c0 26 -18 42 -42 42 c-24 0 -42 -16 -42 -42 Z" fill="#f7efe2"/>
+      <path d="M850 886 c26 0 34 14 30 28 c-4 14 -18 20 -32 18" fill="none" stroke="#e8d9c2" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="808" cy="872" rx="42" ry="12" fill="#efe0c8"/>
+      <ellipse cx="808" cy="872" rx="32" ry="8" fill="#6b4a2f"/>
+      <path d="M792 846 c8 -12 -6 -20 2 -32 M822 846 c8 -12 -6 -20 2 -32" stroke="#c9b696" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <!-- notebook -->
+    <g transform="rotate(-4 1180 950)" filter="url(#shadowSm)">
+      <rect x="1070" y="920" width="216" height="60" rx="10" fill="#f7efe2"/>
+      <rect x="1070" y="920" width="216" height="14" rx="7" fill="#e8d9c2"/>
+      <rect x="1096" y="920" width="14" height="60" fill="#0e7c86" opacity="0.85"/>
+      <path d="M1130 950 h130 M1130 968 h96" stroke="#c9b696" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <!-- desk plant (right edge) -->
+    <g filter="url(#shadowSm)">
+      <path d="M1452 900 L1466 826 L1564 826 L1550 900 Z" fill="#d98a6a"/>
+      <path d="M1452 900 L1466 826 L1564 826 L1550 900 Z" fill="#000000" opacity="0.08"/>
+      <rect x="1458" y="812" width="114" height="22" rx="11" fill="#c9785c"/>
+      <path d="M1514 814 C1478 776 1480 716 1522 682 C1548 730 1544 786 1514 814 Z" fill="#0e7c86"/>
+      <path d="M1514 814 C1544 786 1576 784 1592 752 C1568 728 1524 746 1514 814 Z" fill="#12a08f"/>
+      <path d="M1512 814 C1484 800 1458 812 1440 794 C1456 766 1498 776 1512 814 Z" fill="#8be3c8"/>
+      <path d="M1514 812 C1512 774 1516 740 1522 716" stroke="#0a626c" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>
+    </g>
+  </g>
+
+  <!-- ================= AI ASSESSMENT PANEL ================= -->
+  <g filter="url(#shadowLg)">
+    <path d="M846 150 H1474 A28 28 0 0 1 1502 178 V672 A28 28 0 0 1 1474 700 H846 A28 28 0 0 1 818 672 V178 A28 28 0 0 1 846 150 Z" fill="url(#panelG)"/>
+    <!-- header row -->
+    <circle cx="890" cy="228" r="34" fill="#8be3c8"/>
+    <path d="M890 216 a12 12 0 0 1 12 12 M878 230 c4 8 20 8 24 0" stroke="#0a626c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="890" cy="214" r="7" fill="#0a626c"/>
+    <rect x="946" y="202" width="330" height="22" rx="11" fill="#0d2b3e" opacity="0.8"/>
+    <rect x="946" y="240" width="230" height="18" rx="9" fill="#0e7c86" opacity="0.55"/>
+    <path d="M818 292 H1502" stroke="#d6e3e0" stroke-width="4"/>
+
+    <!-- risk gauge: green → amber → red, needle in the amber/red zone -->
+    <g>
+      <path d="M996 500 A164 164 0 0 1 1079 365" fill="none" stroke="#0b8f5a" stroke-width="46" stroke-linecap="round"/>
+      <path d="M1094 358 A164 164 0 0 1 1226 358" fill="none" stroke="#f2a541" stroke-width="46" stroke-linecap="round"/>
+      <path d="M1241 365 A164 164 0 0 1 1324 500" fill="none" stroke="#c93030" stroke-width="46" stroke-linecap="round"/>
+      <!-- needle pointing into the amber/red zone -->
+      <path d="M1160 500 L1246 374" stroke="#0d2b3e" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="1160" cy="500" r="24" fill="#0d2b3e"/>
+      <circle cx="1160" cy="500" r="10" fill="#8be3c8"/>
+      <!-- baseline -->
+      <path d="M966 500 H1354" stroke="#d6e3e0" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="996" cy="500" r="12" fill="#0b8f5a" opacity="0.85"/>
+      <circle cx="1324" cy="500" r="12" fill="#c93030" opacity="0.85"/>
+    </g>
+
+    <!-- bar chart below the gauge -->
+    <g>
+      <path d="M966 648 H1354" stroke="#d6e3e0" stroke-width="6" stroke-linecap="round"/>
+      <rect x="1000" y="596" width="52" height="52" rx="12" fill="#8be3c8"/>
+      <rect x="1094" y="560" width="52" height="88" rx="12" fill="#0e7c86"/>
+      <rect x="1188" y="528" width="52" height="120" rx="12" fill="#f2a541"/>
+      <rect x="1282" y="580" width="52" height="68" rx="12" fill="#c93030" opacity="0.85"/>
+    </g>
+
+    <!-- legend-style explanation rows on the right -->
+    <g>
+      <circle cx="1418" cy="368" r="14" fill="#f2a541"/>
+      <rect x="1444" y="358" width="44" height="18" rx="9" fill="#0d2b3e" opacity="0.65"/>
+      <circle cx="1418" cy="444" r="14" fill="#c93030"/>
+      <rect x="1444" y="434" width="44" height="18" rx="9" fill="#0d2b3e" opacity="0.5"/>
+      <circle cx="1418" cy="520" r="14" fill="#0e7c86"/>
+      <rect x="1444" y="510" width="44" height="18" rx="9" fill="#0d2b3e" opacity="0.38"/>
+    </g>
+  </g>
+
+  <!-- warning badge on the panel corner -->
+  <g>
+    <circle cx="1462" cy="186" r="88" fill="url(#glowAmber)"/>
+    <g filter="url(#shadowSm)" transform="rotate(8 1462 186)">
+      <path d="M1462 140 L1508 222 H1416 Z" fill="#f2a541" stroke="#d9871f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M1462 164 L1492 216 H1432 Z" fill="#ffc978" opacity="0.7"/>
+      <rect x="1455" y="172" width="14" height="28" rx="7" fill="#ffffff"/>
+      <circle cx="1462" cy="211" r="7" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- explanation lightbulb floating left of the panel -->
+  <g>
+    <circle cx="742" cy="240" r="110" fill="url(#glowMint)"/>
+    <g filter="url(#shadowMd)">
+      <path d="M742 156 C790 156 828 194 828 242 C828 276 808 296 796 314 H688 C676 296 656 276 656 242 C656 194 694 156 742 156 Z" fill="#ffe6b8" stroke="#f2a541" stroke-width="8"/>
+      <path d="M700 246 C700 216 718 196 742 192" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.8" fill="none"/>
+      <path d="M706 322 H778" stroke="#0d2b3e" stroke-width="12" stroke-linecap="round"/>
+      <rect x="712" y="336" width="60" height="18" rx="9" fill="#0d2b3e"/>
+      <rect x="722" y="360" width="40" height="16" rx="8" fill="#0d2b3e" opacity="0.7"/>
+      <!-- idea rays -->
+      <path d="M636 148 L616 128 M848 148 L868 128 M742 128 V102 M614 240 H588 M870 240 H896"
+            stroke="#f2a541" stroke-width="10" stroke-linecap="round" opacity="0.75"/>
+    </g>
+  </g>
+
+  <!-- ================= PROTECTIVE SHIELD ================= -->
+  <g transform="translate(148,146.36) scale(0.62)">
+    <circle cx="1175" cy="520" r="255" fill="url(#glowMint)"/>
+    <circle cx="1175" cy="520" r="300" fill="none" stroke="#8be3c8" stroke-width="5" stroke-dasharray="3 24" stroke-linecap="round" opacity="0.8"/>
+    <g filter="url(#shadowMd)">
+      <path d="M1049 340 H1301 A16 16 0 0 1 1317 356 V520 C1317 628 1252 694 1175 734 C1098 694 1033 628 1033 520 V356 A16 16 0 0 1 1049 340 Z"
+            fill="url(#shieldG)" stroke="#ffffff" stroke-width="12"/>
+      <path d="M1057 372 C1070 540 1104 634 1166 692" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.55"/>
+      <path d="M1075 358 H1290 V430 C1230 452 1130 452 1075 428 Z" fill="#ffffff" opacity="0.3"/>
+      <path d="M1175 424 L1237 450 V516 C1237 566 1210 598 1175 618 C1140 598 1113 566 1113 516 V450 Z"
+            fill="#0e7c86" opacity="0.22"/>
+      <path d="M1147 512 L1169 536 L1207 490" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+    </g>
+  </g>
+
+  <!-- AI sparkle accents -->
+  <g>
+    <path d="M806 118 Q811 148 841 153 Q811 158 806 188 Q801 158 771 153 Q801 148 806 118 Z" fill="#0e7c86" opacity="0.85"/>
+    <path d="M786 640 Q790 662 812 666 Q790 670 786 692 Q782 670 760 666 Q782 662 786 640 Z" fill="#8be3c8"/>
+    <path d="M1546 420 Q1550 442 1572 446 Q1550 450 1546 472 Q1542 450 1520 446 Q1542 442 1546 420 Z" fill="#8be3c8" opacity="0.9"/>
+    <path d="M716 436 Q719 452 735 455 Q719 458 716 474 Q713 458 697 455 Q713 452 716 436 Z" fill="#0e7c86" opacity="0.6"/>
+  </g>
+
+  <!-- foreground depth particles -->
+  <g>
+    <circle cx="560" cy="560" r="9" fill="#8be3c8" opacity="0.7"/>
+    <circle cx="160" cy="600" r="6" fill="#0e7c86" opacity="0.4"/>
+    <circle cx="1420" cy="820" r="9" fill="#8be3c8" opacity="0.6"/>
+    <circle cx="880" cy="760" r="5" fill="#d98a6a" opacity="0.55"/>
+    <path d="M760 800 l7 7 -7 7 -7 -7 Z" fill="#8be3c8" opacity="0.6"/>
+  </g>
+</svg>

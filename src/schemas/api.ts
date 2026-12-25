@@ -48,6 +48,7 @@ export const alertSchema = z.object({
   note: z.string(),
   created_at: z.string(),
   report_count: z.number(),
+  reports: z.array(z.object({ reason: z.string(), comment: z.string(), created_at: z.string() })).default([]),
   analysis: z.object({ ...resultFields, id: z.string() }),
 });
 
@@ -124,3 +125,11 @@ export type Campaign = z.infer<typeof campaignSchema>;
 export type Stats = z.infer<typeof statsSchema>;
 export type Metrics = z.infer<typeof metricsSchema>;
 export type Scores = z.infer<typeof scores>;
+export const accountSchema = z.object({ email: z.string(), created_at: z.string() });
+export const historyListSchema = z.object({ total: z.number(), items: z.array(z.object({ id:z.string(), created_at:z.string(), input_type:z.string(), masked_text:z.string(), score:z.number(), verdict:verdictSchema, scam_type:z.string() })) });
+export const historyDetailSchema = z.object({ id:z.string(), created_at:z.string(), input_type:z.string(), ...resultFields });
+export const assistantStatusSchema = z.object({ available: z.boolean() });
+export const assistantResponseSchema = z.object({ reply:z.string(), refused:z.boolean() });
+export type Account = z.infer<typeof accountSchema>;
+export type HistoryItem = z.infer<typeof historyListSchema>["items"][number];
+export type HistoryDetail = z.infer<typeof historyDetailSchema>;
