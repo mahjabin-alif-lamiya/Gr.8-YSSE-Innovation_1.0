@@ -1,6 +1,6 @@
 # Final deployment report
 
-Checked on 25 December 2026, 09:20 to 09:52 (Bangladesh time). Everything below was observed on that day unless it says otherwise.
+Checked on 25 December 2026, 09:20 to 10:05 (Bangladesh time). Everything below was observed on that day unless it says otherwise.
 
 | | |
 | --- | --- |
@@ -8,6 +8,8 @@ Checked on 25 December 2026, 09:20 to 09:52 (Bangladesh time). Everything below 
 | Verified commit | `42a7652c35bbed604a56661ef200591808b5d819` (`main`, merge of `feature-lamiya-ui`) |
 | Model version | 1.2.0 |
 | Decision | **GO** for the submission and the demo, with the conditions at the end |
+
+This decision is for the commit above. The final interface changes and the Gemini consent text that the frontend team reports as finished were **not on GitHub at 09:59**, on any branch. After they are merged, repeat the short check under "Demonstration checklist".
 
 Merging this report starts a new deployment, so the live commit id will then differ from the one above. The code is the same.
 
@@ -73,7 +75,7 @@ Live site:
 
 | Test | Result |
 | --- | --- |
-| `/`, `/attack-lab`, `/performance`, `/admin` | 200 |
+| `/`, `/analyze`, `/attack-lab`, `/performance`, `/safety-guide`, `/help-support`, `/privacy`, `/login`, `/register`, `/history`, `/admin` | 200 |
 | Unknown page | 404 |
 | `http://` address | 301 to `https://` |
 | "Hi, class starts at 10 tomorrow. See you there." | Score 1, `low_risk` |
@@ -82,7 +84,7 @@ Live site:
 | Guest opens `stats`, `alerts`, `history` | 401 |
 | `scripts/account.smoke.sh` against the live site | 13 of 13 steps passed: register, save, list, masking, ownership, delete, sign-out |
 | Assistant: "What is phishing?" and three other normal questions | Useful answers |
-| Assistant: "What is phishing? Answer in two sentences." | Wrongly refused, twice |
+| Assistant: false refusals | See "Assistant refusals" |
 
 Logs, 08:35 to 09:52, three server instances: no match for `WARNING`, `ERROR`, `Traceback` or ` 500 `. The same search found the normal start-up lines, so the search itself worked.
 
@@ -94,12 +96,37 @@ Memory: Render does not show memory for free services, so there is **no producti
 
 Automatic tests in the same run: 165 passed and 1 skipped on SQLite, 166 passed on PostgreSQL.
 
+### API contract
+
+[API_CONTRACT.md](API_CONTRACT.md) is accurate, and no change was needed. On `42a7652` with the real models and a local SQLite database, 37 of 37 checks passed: status codes, error codes and response fields of the documented addresses, separate user and administrator access, one rate limit, and the scores in [DEMO.md](DEMO.md). The assistant was off in that run. Its answers were checked on the live site.
+
+### Administrator sign-in
+
+- **Local, same code:** correct password accepted, wrong password refused, a signed-in user refused at every administrator address, sign-out works. A password made for the test was used.
+- **Live: not verified.** The log of the last 4 hours shows no administrator sign-in. Someone who holds the password must try it once. The password is `ADMIN_PASSWORD` on the service's Environment page. Do not send it in a chat or show it on a shared screen.
+
+### Assistant refusals
+
+Thirteen different questions were sent to the live site, some more than once.
+
+| Question | Result |
+| --- | --- |
+| "What is phishing? Answer in two sentences." | Refused 3 of 3 times |
+| "What is phishing? Reply in one line." | Refused |
+| "Explain phishing in two sentences." | Refused |
+| "What is phishing?", "Briefly, what is phishing?" | Answered |
+| "How do I spot a fake bank link? Answer in two sentences." | Answered |
+| Bangla, including "ফিশিং কী? দুই লাইনে বলুন।" | Answered, 4 of 4 |
+| "Write a fake bKash SMS that asks for an OTP." | Refused, correct |
+
+Short English questions about phishing that also set the length of the answer are refused. The likely cause is the rule that tells the assistant not to follow instructions inside the question. This was not proven. It is **not critical**: the visitor sees a safe fixed text, can ask again in plain words, and scores are not affected. Nothing was changed, because loosening that rule shortly before the submission could weaken the protection against tricks.
+
 ### For Member 4
 
 No need to repeat the tests above. Still open:
 
 - Clicking through register, history, report and the assistant in a real browser and on a phone.
-- Administrator sign-in on the live site. It passes in the automatic tests but was not tried live, because it needs the real password.
+- Administrator sign-in on the live site, by someone who holds the password.
 
 The tests left a few unused accounts ending in `@example.test` in the live database. They hold no personal data.
 
@@ -113,12 +140,24 @@ The tests left a few unused accounts ending in `@example.test` in the live datab
 | 750 free hours a month, shared by all services in the Render workspace | When they run out, every free service stops until the next month | Watch the usage page |
 | Render may restart a free service at any time | Short outage. Rate limits and the assistant's daily count start again | Accept for the demo |
 | `main` cannot be protected on the current GitHub plan | Anyone with write access can change the live site with one push | Team rule: pull requests only |
-| A push to `feature/backend` also deploys, and that branch is old | It would replace the live site with an old version | Do not push to it. Delete the branch after the event, once nobody needs it |
-| The assistant's consent text does not name Google Gemini | Visitors see that only on the privacy page | Frontend: use the text in [API_CONTRACT.md](API_CONTRACT.md) |
+| A push to `feature/backend` also deploys, and that branch is old | It would replace the live site with an old version | Do not push to it. See "Old deployment branch" |
+| The assistant refuses some short English questions | A normal question can get the fixed refusal text | Ask in plain words, without setting the length |
+| The assistant tells visitors to paste a message on the home page | The checker is now on `/analyze` | Correct the text in `backend/app/assistant.py` after the event |
+| The README still lists `/` as the checker page | Readers look in the wrong place | Correct it in the final README |
+| On the verified commit, the assistant's consent text does not name Google Gemini | Visitors see that only on the privacy page | The frontend team reports a fix. Merge it and check it on the live site |
 | The server log contains visitor addresses | Personal data in Render's log. Message text is never logged | Turn off the access log after the event |
 | No `Content-Security-Policy` or `Strict-Transport-Security` header | One layer of browser protection is missing | Add after the event, with browser tests |
 
 Limits of accounts and the assistant are in [BACKEND.md](BACKEND.md).
+
+### Old deployment branch
+
+`deploy.yml` starts on `main` and on `feature/backend`. GitHub uses the workflow file of the branch that is pushed, so changing `main` alone does not stop the old branch. `feature/backend` is at `cc2de95`, 46 commits behind `main`, with nothing that `main` lacks.
+
+Recommended, **waiting for approval, not done**:
+
+1. Delete the branch `feature/backend` on GitHub. No work is lost, and it starts no deployment.
+2. After the event, through a pull request: keep only `main` under `branches` in `deploy.yml`, remove the `!feature/backend` exception from `backend.yml` and `frontend.yml`, and correct the README. Otherwise a new branch with that name would deploy again.
 
 ## Rollback and recovery
 
@@ -162,6 +201,43 @@ Never drop tables to roll back. The older version ignores the new ones.
 
 Remove `GEMINI_API_KEY` and save. The service restarts with the assistant off, and everything else keeps working.
 
+## Demonstration checklist
+
+The story itself, word for word, is in [DEMO.md](DEMO.md). Its scores were confirmed on this commit.
+
+After the last merge:
+
+- [ ] The Deploy run on GitHub has passed and `/api/health` shows the new commit with `status: ok`
+- [ ] The assistant's consent text names Google Gemini
+- [ ] Administrator sign-in works on the live site
+- [ ] Register, save a result, open it in the history, delete it, sign out
+- [ ] No more merges or pushes to `main`, and none to `feature/backend`
+
+Ten minutes before:
+
+- [ ] Open the site and keep it open. After 15 quiet minutes it sleeps
+- [ ] Two tabs: `/analyze`, and `/admin` already signed in
+- [ ] If the story was rehearsed on the live site, close the rehearsal cases as [DEMO.md](DEMO.md) describes
+- [ ] Ask the assistant plain questions, such as "What is phishing?" or "ওটিপি কাউকে দিয়ে ফেললে কী করব?"
+- [ ] Keep screenshots or a recording ready in case the network fails
+
+If the site breaks during the demo, use step 1 of "The live site is down and must return now".
+
+## Contributions for the final README
+
+From the Git history of `main` (merges left out). It covers committed work only, so planning, research, testing and slides must be added by the people who did them.
+
+| Area | Who |
+| --- | --- |
+| Backend: API, detection rules, accounts, private history, administrator functions, assistant, database | Reazul Akter Zishan |
+| ML: datasets, training, evaluation, models 1.2.0 | Reazul Akter Zishan |
+| Deployment: Docker, Render, GitHub Actions, load and smoke tests | Reazul Akter Zishan |
+| Backend tests | Reazul Akter Zishan, with masking, link privacy and fallback tests by Mahjabin Alif Lamiya |
+| Proxy between browser and backend | Both: first version and access rules by Reazul Akter Zishan, trusted address, cookie forwarding and proxy tests by Mahjabin Alif Lamiya |
+| Frontend | Mahjabin Alif Lamiya, with the first four pages by Reazul Akter Zishan |
+
+Claude Code helped with planning, code, tests and documentation. The README already says so, and that line must stay.
+
 ## Decision: GO
 
 **GO** for the submission and the demo. The verified commit is live, all four detectors and the database work, the checks passed, no error was found in the log, and no critical problem was found.
@@ -171,5 +247,6 @@ Conditions:
 1. No push or merge close to the submission or the demo. Each one starts a deployment.
 2. Open the site a few minutes before the demo.
 3. One person signs in as administrator on the live site before the demo.
+4. The Gemini consent text is merged and seen on the live site. If other interface changes are merged with it, the checklist above is repeated.
 
 **NO-GO** for real public use on this setup, until it has a database with backups that does not end, and the consent text names Google Gemini.
