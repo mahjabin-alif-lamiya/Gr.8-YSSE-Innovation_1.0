@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SiteFooter } from "@/components/home/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { AppShell } from "@/components/layout/app-shell";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { AccountProvider } from "@/components/providers/account-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -22,9 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <LanguageProvider>
             <AccountProvider>
             <TooltipProvider>
-              <SiteHeader />
-              <main className="mx-auto min-h-[calc(100vh-73px)] max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">{children}</main>
-              <SiteFooter />
+              <AppShell>{children}</AppShell>
               <Toaster />
               <AssistantWidget />
             </TooltipProvider>

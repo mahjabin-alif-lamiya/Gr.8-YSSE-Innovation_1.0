@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LogIn, Menu, Moon, Sun, X } from "lucide-react";
+import { BarChart3, BookOpen, Bot, History, Home, LayoutDashboard, Link2, LockKeyhole, LogIn, Menu, MessageSquare, Moon, Phone, Sun, UserCircle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -89,7 +89,7 @@ export function SiteHeader() {
             : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
         )}
       >
-        বাংলা
+        BN
       </Button>
     </div>
   );
@@ -141,8 +141,14 @@ export function SiteHeader() {
     </Button>
   );
 
+  const accountButton = (
+    <Button type="button" variant="ghost" size="icon" className="size-9 rounded-full border border-border bg-background text-foreground hover:bg-accent" aria-label={t("অ্যাকাউন্ট মেনু", "Account menu")}>
+      <UserCircle className="size-[19px]" aria-hidden />
+    </Button>
+  );
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card shadow-[0_1px_3px_rgba(16,38,58,0.06)] dark:shadow-none">
+    <header className={cn("sticky top-0 z-50 border-b border-border bg-card shadow-[0_1px_3px_rgba(16,38,58,0.06)] dark:shadow-none", account && "lg:pl-[16rem]")}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(8,127,130,0.45),transparent)] dark:bg-[linear-gradient(90deg,transparent,rgba(101,208,194,0.5),transparent)]"
@@ -151,7 +157,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label={t("SentinelAI হোম", "SentinelAI home")}
-          className="group inline-flex shrink-0 items-center gap-2.5 justify-self-start rounded-xl"
+          className={cn("group inline-flex shrink-0 items-center gap-2.5 justify-self-start rounded-xl", account && "lg:invisible")}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- local brand SVG */}
           <img src="/images/sentinel-logo.svg" alt="" className="size-11 shrink-0 transition-transform duration-200 group-hover:scale-105" />
@@ -167,7 +173,7 @@ export function SiteHeader() {
 
         <nav
           aria-label={t("প্রধান মেনু", "Main menu")}
-          className="hidden items-center justify-center gap-0.5 justify-self-center xl:flex"
+          className={cn("hidden items-center justify-center gap-0.5 justify-self-center xl:flex", account && "xl:hidden")}
         >
           {links.map((item) => {
             if (!item.href) {
@@ -211,10 +217,10 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0 xl:justify-self-end">
+        <div className={cn("ml-auto flex shrink-0 items-center justify-end gap-2 xl:ml-auto xl:justify-self-end", account && "xl:absolute xl:right-8") }>
           <div className="hidden sm:block">{languageSwitch()}</div>
           {themeButton}
-          <div className="hidden sm:block">{account ? accountLinks() : loginButton()}</div>
+          <div className="hidden sm:block">{account ? null : loginButton()}</div>
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -325,13 +331,24 @@ export function SiteHeader() {
                     </span>
                     {languageSwitch(true)}
                   </div>
-                  {account ? accountLinks(true) : loginButton(true)}
+                  {account ? accountButton : loginButton(true)}
                 </div>
               </div>
             </SheetContent>
           </Sheet>
         </div>
       </div>
+      {account && (
+        <>
+          <aside className="fixed inset-y-0 left-0 z-[70] flex w-[min(16rem,88vw)] flex-col border-r border-[#173B43] bg-[#0B192C] p-3.5 text-white shadow-2xl">
+            <div className="border-b border-white/15 pb-4"><Link href="/history" className="flex items-center gap-2.5"><img src="/images/sentinel-logo.svg" alt="" className="size-9" /><span className="text-lg font-extrabold">Sentinel<span className="text-cyan-300">AI</span></span></Link></div>
+            <nav className="mt-5 space-y-5 overflow-y-auto" aria-label={t("অ্যাকাউন্ট মেনু", "Account menu")}>
+              {[[t("ওয়ার্কস্পেস", "Workspace"), [[LayoutDashboard, t("ওভারভিউ", "Overview"), "/history"], [MessageSquare, t("মেসেজ চেক", "Message Check"), "/analyze"], [Link2, t("লিংক চেক", "URL Check"), "/analyze#url"], [History, t("আমার ইতিহাস", "My History"), "/history"]]], [t("নিরাপত্তা ও ইন্টেলিজেন্স", "Safety & Intelligence"), [[Bot, t("এআই সেফটি অ্যাসিস্ট্যান্ট", "AI Safety Assistant"), "/assistant"], [BookOpen, t("নিরাপত্তা গাইড", "Safety Guide"), "/safety-guide"]]], [t("সাপোর্ট", "Support"), [[Phone, t("সহায়তা ও সাপোর্ট", "Help & Support"), "/help-support"], [LockKeyhole, t("প্রাইভেসি পলিসি", "Privacy Policy"), "/privacy"]]]].map(([group, items]) => <div key={group as string}><p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">{group as string}</p><div className="space-y-1">{(items as [typeof LayoutDashboard, string, string][]).map(([Icon, label, href]) => <Link key={`${href}-${label}`} href={href} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 hover:text-cyan-200"><Icon className="size-4 text-cyan-300" />{label}</Link>)}</div></div>)}
+            </nav>
+            <div className="mt-auto border-t border-white/15 pt-5"><p className="text-xs font-semibold uppercase tracking-widest text-cyan-300">{t("অ্যাকাউন্ট", "Account")}</p><div className="mt-1 flex items-center gap-2"><UserCircle className="size-5 text-cyan-300" aria-hidden /><p className="truncate text-sm font-semibold text-white">{account.email}</p></div><Button variant="outline" className="mt-4 w-full border-white/25 bg-white text-[#0B192C] hover:bg-cyan-50" onClick={() => logout().catch((error) => toast.error(errorText(error))) }>{t("লগআউট", "Log out")}</Button></div>
+          </aside>
+        </>
+      )}
     </header>
   );
 }

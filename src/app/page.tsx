@@ -30,8 +30,8 @@ function LandingPage() {
       <section id="how-it-works" className="border-y border-[#E5ECE9] bg-[#F8FAFC] px-6 py-16 sm:px-10 lg:px-8 lg:py-20 dark:border-white/10 dark:bg-[#0A1B26]">
         <div className="mx-auto max-w-7xl">
           <Reveal className="text-center">
-            <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#17231F] sm:text-4xl dark:text-white">
-              {t("নিরাপদ থাকার সহজ উপায়", "A simpler way to stay safe")}
+              <h2 className="text-2xl font-bold tracking-[-0.03em] text-[#17231F] sm:text-3xl dark:text-white">
+              {t("কীভাবে কাজ করে", "How It Works")}
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
               {t(
@@ -59,7 +59,7 @@ function LandingPage() {
       {/* 5. Message Check — text left, illustration right */}
       <FeatureSection
         tone="mint"
-        eyebrow={t("প্রতারণা যাচাই", "Scam Check")}
+        eyebrow={t("মেসেজ চেক", "Message Check")}
         heading={t("সন্দেহজনক মেসেজ পেয়েছেন?", "Received a suspicious message?")}
         description={t(
           "বাংলা, বাংলিশ ও ইংরেজি — যে ভাষাতেই মেসেজ আসুক, SentinelAI প্রতারণার লক্ষণগুলো ধরে এবং সহজ ভাষায় বুঝিয়ে দেয়।",
@@ -74,6 +74,7 @@ function LandingPage() {
         image={{
           src: "/images/scam-check.png",
           alt: t("একজন ব্যক্তি মোবাইলে সন্দেহজনক মেসেজ যাচাই করছেন", "A person reviewing a suspicious message on a phone"),
+          className: "saturate-[0.9] hue-rotate-[-55deg]",
         }}
       />
 
@@ -94,8 +95,9 @@ function LandingPage() {
         ]}
         cta={{ label: t("লিংক যাচাই করুন", "Check a Link"), href: "/analyze" }}
         image={{
-          src: "/images/url-check.svg",
-          alt: t("একটি সন্দেহজনক লিংক যাচাই করা হচ্ছে", "A suspicious link being checked"),
+          src: "/images/url-check.png",
+          alt: t("একজন ব্যক্তি নিরাপদভাবে সন্দেহজনক লিংক যাচাই করছেন", "A person safely reviewing a suspicious link"),
+          className: "contrast-[1.04] saturate-[1.06]",
         }}
       />
 
@@ -103,20 +105,21 @@ function LandingPage() {
       <FeatureSection
         tone="mint"
         eyebrow={t("ব্যাখ্যাযোগ্য ঝুঁকি বিশ্লেষণ", "Explainable Risk Analysis")}
-        heading={t("কেন ঝুঁকিপূর্ণ, তা জানুন।", "Understand why it's risky.")}
+        heading={t("ঝুঁকি জানুন, কারণ বুঝুন।", "Know the risk. Understand the reason.")}
         description={t(
-          "প্রতিটি ফলের সঙ্গে ঝুঁকির মাত্রা, কারণ ও নিরাপদ পদক্ষেপ দেখানো হয়। এগুলো সতর্কতার ইঙ্গিত, নিশ্চিত প্রমাণ নয়।",
-          "Every result comes with a risk level, detection reasons and recommended safety actions — explainable signals, not a guaranteed probability of fraud.",
+          "SentinelAI সন্দেহজনক সংকেত বিশ্লেষণ করে, ঝুঁকির মাত্রা দেখায় এবং নিরাপদ পদক্ষেপের পরামর্শ দেয়।",
+          "SentinelAI explains suspicious signals, shows the risk level and recommends safer next steps.",
         )}
         points={[
-          t("ঝুঁকির মাত্রা দেখুন।", "Review the risk level."),
-          t("কোন কারণে সতর্ক করা হলো জানুন।", "Understand the detection reasons."),
-          t("প্রস্তাবিত নিরাপত্তা পদক্ষেপ অনুসরণ করুন।", "Follow recommended safety actions."),
+          t("ঝুঁকির মাত্রা বুঝুন।", "Understand your risk score."),
+          t("কেন সতর্ক করা হয়েছে, তা জানুন।", "Discover why content was flagged."),
+          t("নিরাপদ পদক্ষেপের নির্দেশনা পান।", "Get actionable safety guidance."),
         ]}
-        cta={{ label: t("পরীক্ষার ফল দেখুন", "See Test Results"), href: "/performance" }}
+        cta={{ label: t("মডেলের পরীক্ষার ফলাফল দেখুন", "View Model Performance"), href: "/performance" }}
         image={{
-          src: "/images/risk-analysis.svg",
+          src: "/images/risk-analysis.png",
           alt: t("ঝুঁকির ফল ব্যাখ্যা করা হচ্ছে", "A risk result being explained"),
+          className: "contrast-[1.04] saturate-[1.06]",
         }}
       />
 
@@ -137,8 +140,9 @@ function LandingPage() {
         ]}
         cta={{ label: t("নিরাপত্তা গাইড দেখুন", "Explore Safety Guide"), href: "/safety-guide" }}
         image={{
-          src: "/images/safety-guide.svg",
+          src: "/images/safety-guide.png",
           alt: t("ডিজিটাল নিরাপত্তার নির্দেশনা", "Digital safety guidance"),
+          className: "saturate-[0.9] hue-rotate-[-55deg]",
         }}
       />
 
@@ -156,13 +160,9 @@ function LandingPage() {
           t("সন্দেহজনক কার্যকলাপ জানান।", "Report suspicious activity."),
           t("কোথায় যোগাযোগ করবেন জানুন।", "Find clear cybersecurity guidance."),
         ]}
-        note={t(
-          "SentinelAI পুলিশে অভিযোগ করে না, শুধু কী করতে হবে তা জানায়।",
-          "SentinelAI does not file official police complaints — it only provides guidance and preparation.",
-        )}
         cta={{ label: t("সাহায্য নিন", "Get Support"), href: "/help-support" }}
         image={{
-          src: "/images/help-support.svg",
+          src: "/images/help-support.png",
           alt: t("অনলাইন নিরাপত্তায় সাহায্য ও সমর্থন", "Help and support staying safe online"),
         }}
       />

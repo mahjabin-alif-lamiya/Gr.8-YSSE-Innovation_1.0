@@ -102,20 +102,24 @@
 
     <!-- ===== LEFT EYE ===== -->
     <g id="eye-left">
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -9; 0 0; 0 6; 0 0" keyTimes="0; .22; .48; .68; 1" dur="4.8s" repeatCount="indefinite"/>
       <ellipse cx="495" cy="550" rx="132" ry="96" fill="url(#haloG)" filter="url(#glowSoft)"/>
       <rect x="420" y="508" width="150" height="84" rx="42" fill="url(#eyeG)"/>
       <rect x="438" y="520" width="66" height="26" rx="13" fill="#ffffff" opacity="0.6"/>
       <g id="lid-left" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.72;.76;.82;1" dur="4.8s" repeatCount="indefinite"/>
         <rect x="416" y="504" width="158" height="92" rx="46" fill="#050c13"/>
       </g>
     </g>
 
     <!-- ===== RIGHT EYE ===== -->
     <g id="eye-right">
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -9; 0 0; 0 6; 0 0" keyTimes="0; .22; .48; .68; 1" dur="4.8s" begin="0.16s" repeatCount="indefinite"/>
       <ellipse cx="705" cy="550" rx="132" ry="96" fill="url(#haloG)" filter="url(#glowSoft)"/>
       <rect x="630" y="508" width="150" height="84" rx="42" fill="url(#eyeG)"/>
       <rect x="648" y="520" width="66" height="26" rx="13" fill="#ffffff" opacity="0.6"/>
       <g id="lid-right" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.72;.76;.82;1" dur="4.8s" begin="0.16s" repeatCount="indefinite"/>
         <rect x="626" y="504" width="158" height="92" rx="46" fill="#050c13"/>
       </g>
     </g>

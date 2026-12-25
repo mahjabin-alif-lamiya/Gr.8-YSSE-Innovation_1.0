@@ -104,7 +104,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 border-t border-white/10 pt-6">
-          <p className="text-sm text-white/50">
+          <p className="text-center text-sm text-white/50">
             © {new Date().getFullYear()} SentinelAI. {t("সর্বস্বত্ব সংরক্ষিত।", "All rights reserved.")}
           </p>
         </div>
