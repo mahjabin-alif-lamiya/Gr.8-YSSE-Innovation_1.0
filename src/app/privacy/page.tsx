@@ -1,0 +1,10 @@
+"use client";
+import { ContentPage, ContentSection } from "@/components/shared/content-page";
+
+export default function PrivacyPage() {
+  return <ContentPage eyebrow={["তথ্য ও গোপনীয়তা", "Information and privacy"]} title={["Privacy information", "Privacy information"]} intro={["SentinelAI কীভাবে analysis, masking, cookies এবং optional history পরিচালনা করে তা এখানে ব্যাখ্যা করা হয়েছে।", "This page explains how SentinelAI handles analysis, masking, cookies and optional history."]}>
+    <ContentSection title={["Analysis ও masking", "Analysis and masking"]} body={["Guest analysis login ছাড়াই করা যায়। Sensitive information শনাক্ত করে mask করার চেষ্টা করা হয়, তবে masking সম্পূর্ণ বা নিখুঁত হওয়ার নিশ্চয়তা নয়। Submitted URL খোলা বা fetch করা হয় না।", "Guest analysis works without an account. SentinelAI attempts to mask sensitive information, but masking is not guaranteed to catch everything. Submitted URLs are analyzed without opening or fetching them."]} />
+    <ContentSection title={["Retention ও private history", "Retention and private history"]} body={["Anonymous analysis সাধারণত ৩০ দিন পর্যন্ত থাকে। Private history automatic নয়—আপনাকে explicit Save করতে হবে। Saved records ৩০ দিন পর expire হয় এবং history থেকে delete করা যায়।", "Anonymous analysis is retained for 30 days. Private history is never automatic: you explicitly choose Save. Saved records expire after 30 days and can be deleted from history."]} />
+    <ContentSection title={["Cookies ও assistant", "Cookies and assistant"]} body={["Session cookie HTTP-only। Optional assistant ব্যবহার করলে external Gemini processing-এর জন্য consent প্রয়োজন; ফোন নম্বর, code ও email আগে mask করার চেষ্টা করা হয়, তবুও password বা ব্যক্তিগত তথ্য লিখবেন না। Assistant ১৮+ ব্যবহারকারীদের জন্য।", "Session cookies are HTTP-only. The optional assistant requires consent for external Gemini processing; phone numbers, codes and emails are masked first when possible, but never submit passwords or private details. The assistant is for adults 18 and over."]} />
+  </ContentPage>;
+}
