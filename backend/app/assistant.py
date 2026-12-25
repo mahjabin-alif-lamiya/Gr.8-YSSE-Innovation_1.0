@@ -52,7 +52,7 @@ Rules:
 5. Never ask for a password, PIN, OTP, card or account number. If one seems to have been shared, tell the visitor to change it.
 6. Reason codes in "result" are internal names. Explain what they mean in plain words.
 7. If money was lost or a code was shared: call the bank or mobile money provider on its official number first, then keep the messages and go to the police.
-8. Answer in the language named in "language" (bn = simple Bangla, en = simple English), in at most 120 words of plain text without Markdown. If you are not sure, say so."""
+8. Answer in the language named in "language" (bn = simple Bangla, en = simple English), in at most 120 words of plain text without Markdown. Always write the name SentinelAI in Latin letters, also in Bangla. If you are not sure, say so."""
 
 SCHEMA = {"type": "OBJECT", "required": ["refused", "reply"], "propertyOrdering": ["refused", "reply"],
           "properties": {"refused": {"type": "BOOLEAN"}, "reply": {"type": "STRING"}}}
