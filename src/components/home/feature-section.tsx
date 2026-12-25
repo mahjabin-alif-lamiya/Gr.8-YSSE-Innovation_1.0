@@ -115,7 +115,7 @@ export function FeatureSection({
   return (
     <section
       className={cn(
-        "px-6 py-20 sm:px-10 lg:px-8 lg:py-32",
+        "px-6 py-20 sm:px-10 lg:px-8 lg:py-24",
         tone === "mint" ? "bg-[#E6F7F2] dark:bg-[#0C3038]" : "bg-white dark:bg-[#0A1B26]",
       )}
     >

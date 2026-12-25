@@ -53,7 +53,7 @@ function LinkColumn({
 }
 
 /**
- * Homepage footer (kept page-scoped so other routes stay untouched).
+ * Footer of every page.
  * Only existing, functional destinations are linked; missing routes render as
  * disabled "Soon" items. No invented contact or legal information.
  */
@@ -70,8 +70,10 @@ export function SiteFooter() {
   ];
 
   const support: FooterLink[] = [
-    { label: t("রিপোর্টিং নির্দেশিকা", "Reporting guidance"), href: "/analyze" },
+    { label: t("রিপোর্ট করার নিয়ম", "Reporting guidance"), href: "/help-support" },
     { label: t("গোপনীয়তা তথ্য", "Privacy information"), href: "/privacy" },
+    { label: t("পরীক্ষার ফল", "Test results"), href: "/performance" },
+    { label: t("অ্যাটাক ল্যাব", "Attack Lab"), href: "/attack-lab" },
     { label: t("অ্যাডমিন পোর্টাল", "Admin Portal"), href: "/admin" },
   ];
 
@@ -91,7 +93,7 @@ export function SiteFooter() {
             </Link>
             <p className="mt-4 text-[15px] leading-7 text-white/65">
               {t(
-                "বাংলা, বাংলিশ ও ইংরেজি মেসেজ ও লিংকের ঝুঁকি যাচাই ও ব্যাখ্যা করার জন্য তৈরি একটি সাইবার নিরাপত্তা প্ল্যাটফর্ম।",
+                "বাংলা, বাংলিশ ও ইংরেজি মেসেজ ও লিংকের ঝুঁকি যাচাই ও ব্যাখ্যা করার জন্য তৈরি একটি সাইবার নিরাপত্তা সেবা।",
                 "A cybersecurity platform for checking and explaining the risk of Bangla, Banglish and English messages and links.",
               )}
             </p>

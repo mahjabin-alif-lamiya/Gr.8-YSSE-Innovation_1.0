@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { REPORT } from "@/constants/labels";
 import { api } from "@/lib/api";
 
 export function ReportForm({ analysisId }: { analysisId: string }) {
@@ -14,11 +15,7 @@ export function ReportForm({ analysisId }: { analysisId: string }) {
   const [reason, setReason] = useState("");
   const [comment, setComment] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const options = [
-    ["scam", t("এটি প্রতারণা", "This is a scam")],
-    ["false_alarm", t("এটি আসল বার্তা, ভুল সতর্কতা দেখিয়েছে", "This is genuine, the warning is wrong")],
-    ["missed_scam", t("এটি প্রতারণা, কিন্তু ধরতে পারেনি", "This is a scam, but it was missed")],
-  ];
+  const options = ["scam", "false_alarm", "missed_scam"].map((code) => [code, t(...REPORT[code])]);
 
   if (state === "sent") {
     return <p role="status" className="font-semibold">{t("ফ্রড টিমের তালিকায় যোগ হয়েছে। একজন মানুষ এটি দেখবেন।", "Added to the fraud team’s list. A person will look at it.")}</p>;

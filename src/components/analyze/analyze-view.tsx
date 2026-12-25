@@ -2,6 +2,7 @@
 
 import { Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Detectors, MarkedMessage, Reasons } from "@/components/shared/result-details";
 import { ScoreScale, VERDICT_STYLE, VerdictTag } from "@/components/shared/verdict";
@@ -24,10 +25,11 @@ export function AnalyzeView() {
   const [text, setText] = useState("");
   const [state, setState] = useState<{ loading: boolean; error?: unknown; result?: Analysis }>({ loading: false });
   const resultRef = useRef<HTMLElement>(null);
-  const [saveState, setSaveState] = useState<"idle"|"saving"|"saved"|"error">("idle");
+  const [saveState, setSaveState] = useState<"idle"|"saving"|"saved">("idle");
 
   async function check(message: string) {
     setState({ loading: true });
+    setSaveState("idle");
     try {
       setState({ loading: false, result: await api.analyze(message) });
       requestAnimationFrame(() => resultRef.current?.focus());
@@ -122,7 +124,7 @@ export function AnalyzeView() {
           </ul>
           <div className="mt-6 max-w-md"><ScoreScale score={result.score} verdict={result.verdict} /></div>
           <p className="mt-2 text-xs text-muted-foreground">{t("এই স্কোরটি ঝুঁকির ক্রম, প্রতারণার সম্ভাবনা নয়।", "This score ranks risk; it is not the probability of a scam.")}</p>
-          {result.id && result.saved && account && <Button className="mt-5" variant="outline" disabled={saveState === "saving" || saveState === "saved"} onClick={async()=>{setSaveState("saving");try{await api.saveHistory(result.id!);setSaveState("saved")}catch{setSaveState("error")}}}>{saveState === "saved" ? t("সংরক্ষিত হয়েছে","Saved") : saveState === "error" ? t("আবার চেষ্টা করুন","Try again") : t("History-তে save করুন","Save to history")}</Button>}
+          {result.id && result.saved && account && <Button className="mt-5" variant="outline" disabled={saveState === "saving" || saveState === "saved"} onClick={async()=>{setSaveState("saving");try{await api.saveHistory(result.id!);setSaveState("saved")}catch(error){toast.error(errorText(error));setSaveState("idle")}}}>{saveState === "saved" ? t("সংরক্ষিত হয়েছে","Saved") : t("ইতিহাসে সংরক্ষণ করুন","Save to history")}</Button>}
 
           <div className="mt-6 space-y-7">
             <div>

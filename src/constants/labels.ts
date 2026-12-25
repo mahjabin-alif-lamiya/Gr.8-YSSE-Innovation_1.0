@@ -119,6 +119,13 @@ export const SCAM_TYPE: Record<string, Label> = {
   other: ["অন্যান্য", "Other"],
 };
 
+export const REPORT: Record<string, Label> = {
+  scam: ["এটি প্রতারণা", "This is a scam"],
+  false_alarm: ["এটি আসল বার্তা, ভুল সতর্কতা দেখিয়েছে", "This is genuine, the warning is wrong"],
+  missed_scam: ["এটি প্রতারণা, কিন্তু ধরতে পারেনি", "This is a scam, but it was missed"],
+  other: ["অন্যান্য", "Other"],
+};
+
 export const ERROR: Record<string, Label> = {
   OFFLINE: ["ইন্টারনেট সংযোগ নেই। আবার চেষ্টা করুন।", "No connection. Try again."],
   BACKEND_DOWN: ["বিশ্লেষণ সেবা এখন বন্ধ আছে। একটু পরে চেষ্টা করুন।", "The analysis service is not running. Try again shortly."],

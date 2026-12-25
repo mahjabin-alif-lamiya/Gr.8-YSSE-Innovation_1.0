@@ -5,6 +5,7 @@ import { LogIn, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { toast } from "sonner";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +26,7 @@ type NavItem = {
 };
 
 export function SiteHeader() {
-  const { t, lang, setLang } = useLanguage();
+  const { t, lang, setLang, errorText } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
   const { account, logout } = useAccount();
   const path = usePathname();
@@ -108,6 +109,22 @@ export function SiteHeader() {
     </Button>
   );
 
+  const accountLinks = (fullWidth = false) => (
+    <div className="flex items-center gap-2">
+      <Button asChild size="sm" variant="ghost" className={cn("rounded-full font-semibold", fullWidth && "h-11 flex-1")}>
+        <Link href="/history" onClick={() => setMobileOpen(false)}>{t("ইতিহাস", "History")}</Link>
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        className={cn(fullWidth && "h-11 flex-1")}
+        onClick={() => logout().then(() => setMobileOpen(false), (error) => toast.error(errorText(error)))}
+      >
+        {t("লগআউট", "Log out")}
+      </Button>
+    </div>
+  );
+
   const loginButton = (fullWidth = false) => (
     <Button
       asChild
@@ -117,7 +134,7 @@ export function SiteHeader() {
         fullWidth && "h-11 w-full rounded-xl text-[15px]",
       )}
     >
-      <Link href="/login">
+      <Link href="/login" onClick={() => setMobileOpen(false)}>
         <LogIn className="size-4" aria-hidden />
         {t("লগইন", "Login")}
       </Link>
@@ -197,7 +214,7 @@ export function SiteHeader() {
         <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0 xl:justify-self-end">
           <div className="hidden sm:block">{languageSwitch()}</div>
           {themeButton}
-          <div className="hidden sm:block">{account ? <div className="flex items-center gap-2"><Link className="rounded-full px-3 py-2 text-sm font-semibold hover:bg-accent" href="/history">{t("History","History")}</Link><Button size="sm" variant="outline" onClick={() => void logout()}>{t("Logout","Logout")}</Button></div> : loginButton()}</div>
+          <div className="hidden sm:block">{account ? accountLinks() : loginButton()}</div>
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -308,7 +325,7 @@ export function SiteHeader() {
                     </span>
                     {languageSwitch(true)}
                   </div>
-                  {loginButton(true)}
+                  {account ? accountLinks(true) : loginButton(true)}
                 </div>
               </div>
             </SheetContent>

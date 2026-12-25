@@ -92,6 +92,12 @@
   button, a, input, textarea, select { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring; }
 }
 
+html { scroll-padding-top: 92px; } /* keep focused results and anchors clear of the sticky header */
+
+/* Bangla letters join along the top line, so extra or reduced spacing breaks words. */
+html:lang(bn) [class*="tracking-"] { letter-spacing: 0; }
+html:lang(bn) h1 { line-height: 1.25; }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

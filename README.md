@@ -10,10 +10,15 @@ Anyone can also check a message of their own on the same page. No institution us
 
 | Page | What it does |
 | --- | --- |
-| `/` | Paste a customer's message, get a verdict, what to tell them and the reasons |
+| `/` | Quick check, introduction and how it works |
+| `/analyze` | Paste a customer's message, get a verdict, what to tell them and the reasons |
 | `/attack-lab` | Edit a scam the way an attacker would and compare the scores |
 | `/performance` | Measured test results and limits |
-| `/admin` | For the fraud team: groups of matching scams, review queue, decisions and trends (login) |
+| `/admin` | For the fraud team: groups of matching scams, review queue, decisions and trends (administrator login) |
+| `/register`, `/login`, `/history` | Optional accounts: keep, read and delete your own checks |
+| `/safety-guide`, `/help-support`, `/privacy` | Common scams, help and how data is handled |
+
+An optional assistant (Google Gemini) answers general online safety questions for adults who agree to it. It never gives a verdict on a message.
 
 On Android, open the site in Chrome and install it. SentinelAI then appears in the Share menu, so a message can be checked without copying it. iPhone does not offer this to websites, so paste the message there.
 
@@ -61,7 +66,7 @@ Interface code is under `src/`: reusable parts in `src/components/ui`, one folde
 
 ## Collaboration
 
-Use focused branches such as `feature/frontend` or `feature/backend`. Pull before starting, keep commits focused, and open a pull request into `main`. GitHub Actions runs lint, types, build, tests on SQLite and PostgreSQL, the Docker image and one full path through the real models.
+Use one focused branch per change. Pull before starting, keep commits focused, and open a pull request into `main`. GitHub Actions runs lint, types, build, tests on SQLite and PostgreSQL, the Docker image and one full path through the real models.
 
 ## Deploy
 
@@ -69,7 +74,7 @@ Live site: https://sentinelai-bd.onrender.com
 
 ![Deploy](https://github.com/reazulzishan/Gr.8-YSSE-Innovation_1.0/actions/workflows/deploy.yml/badge.svg?branch=main)
 
-Every push to `main` or `feature/backend` starts `.github/workflows/deploy.yml`:
+Every push to `main` starts `.github/workflows/deploy.yml`:
 
 1. It runs all backend and frontend checks. If one fails, the live site stays as it is.
 2. It sends the commit to the private repository `reazulzishan/sentinelai-live`, which Render builds from (`Dockerfile`, `render.yaml`).
@@ -87,5 +92,5 @@ To run it elsewhere, use `docker compose up` for the API with PostgreSQL, or bui
 
 - **Data:** Bangalabarta, BTTC, SMS Phishing Dataset, PhiUSIIL, OpenPhish feed. Two more datasets are used only for the final test. Links are in `docs/TRAINING.md`.
 - **Synthetic data:** 165 written training examples in `backend/ml/synthetic.py`, never used in a reported test.
-- **AI assistance:** Claude Code helped with planning, code, tests and documentation.
+- **AI assistance:** Claude Code helped with planning, code, tests and documentation. The assistant on the site uses Google Gemini.
 - Nothing on screen is simulated. The example buttons only fill the text box.
