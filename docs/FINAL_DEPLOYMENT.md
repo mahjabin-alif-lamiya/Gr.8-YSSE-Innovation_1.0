@@ -30,8 +30,10 @@ The new interface was merged at 10:05. A last check of every page then found the
 | The fraud team saw report reasons as codes | They are in words |
 | The server log kept visitor addresses | The access log is off |
 | No `Strict-Transport-Security` header | Added |
+| The assistant button jumped to the left when the panel opened, and answers looked like plain lines | It stays in place. Chat bubbles, sample questions and a clear button were added |
+| The assistant misspelled "SentinelAI" in Bangla | It is told to write the name in Latin letters |
 
-The assistant's instructions now also say that explaining a safety term is allowed when a short answer is asked for. "Assistant refusals" below shows the behaviour before that change. Models, scores, API addresses and database tables did not change.
+The assistant's instructions now also say that explaining a safety term is allowed when a short answer is asked for. "Assistant refusals" below shows the behaviour before that change. On the live site at 10:28, commit `a646774`, the three short English questions that used to be refused were answered. Requests for a fake SMS, for the hidden rules and for a poem were still refused. Models, scores, API addresses and database tables did not change.
 
 ## Architecture
 
