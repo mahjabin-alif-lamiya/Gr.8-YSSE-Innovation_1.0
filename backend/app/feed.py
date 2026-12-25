@@ -1,6 +1,6 @@
 """Threat feed download. Run `python -m app.feed` once, or set FEED_URL to let the API refresh it every 12 hours.
 
-This is the only outgoing request the service makes. Links submitted by users are never opened.
+Links submitted by users are never opened. The only other outgoing request is the assistant's call to Google.
 """
 from __future__ import annotations
 

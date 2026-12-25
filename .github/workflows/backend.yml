@@ -61,13 +61,17 @@ jobs:
       - run: docker build -t sentinel-live .
       - name: The live container must work inside the free plan's 512 MB
         run: |
-          docker run -d --name live --memory 512m --memory-swap 512m -p 3000:3000 -e DATABASE_URL=sqlite:////tmp/s.db -e SESSION_SECRET=ci sentinel-live
+          docker run -d --name live --memory 512m --memory-swap 512m -p 3000:3000 -e DATABASE_URL=sqlite:////tmp/s.db -e SESSION_SECRET=ci -e CLIENT_IP_HEADER=x-ci-visitor sentinel-live
           for i in $(seq 60); do curl -sf localhost:3000/api/health && break; sleep 1; done
           curl -sf localhost:3000/api/health | grep '"status":"ok"'
           for p in / /attack-lab /performance /admin /api/metrics; do curl -sf -o /dev/null "localhost:3000$p"; done
           for i in $(seq 40); do curl -sf localhost:3000/api/analyze -H 'content-type: application/json' \
             -d '{"text":"Your bKash account will be blocked. Send your PIN now http://bkash-verify.xyz/login"}' | grep -q '"verdict":"high_risk"'; done
+          scripts/account.smoke.sh http://localhost:3000
+          echo "memory before load: $(( $(docker exec live cat /sys/fs/cgroup/memory.peak) / 1048576 )) MiB peak"
+          python3 scripts/load.py http://localhost:3000
           docker stats --no-stream live
+          echo "peak memory: $(( $(docker exec live cat /sys/fs/cgroup/memory.peak) / 1048576 )) MiB of 512"
           test "$(docker inspect -f '{{.State.OOMKilled}}' live)" = false
       - if: failure()
         run: docker logs live

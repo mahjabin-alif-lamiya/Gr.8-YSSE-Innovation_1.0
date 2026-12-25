@@ -14,9 +14,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-from .features import LINK_FEATURES, link_features, message_features, model_text
+from .features import (LETTER_PATTERN, LINK_FEATURES, judged_link, link_features, link_text, message_features,
+                       model_text)
 from .preprocess import Link, Prepared, prepare
-from .rules import SHORTENERS, check_link, check_message, classify_scam_type, noisy_or, reason, rule_risk
+from .rules import check_link, check_message, classify_scam_type, noisy_or, reason, rule_risk
 
 log = logging.getLogger("sentinel.detectors")
 
@@ -107,12 +108,26 @@ class Engine:
 
     def link_risk(self, link: Link) -> tuple[float, list[dict]]:
         m = self.models["link_model"]
-        row = np.array([link_features(link)])
+        letters = m["vectorizer"].transform([link_text(link)])
+        weights = letters.multiply(m["clf"].coef_[0]).tocoo()
+        row = np.array([[*link_features(link), float(weights.sum() + m["clf"].intercept_[0])]])
         contrib = m["booster"].predict(row, pred_contrib=True)[0]  # last value is the base score
         risk = sigmoid(m["a"] * float(contrib.sum()) + m["b"])
         total = float(np.abs(contrib[:-1]).sum()) or 1.0
         order = np.argsort(-np.abs(contrib[:-1]))[:3]
-        return risk, [reason("LINK_FEATURE", _strength(abs(contrib[i]) / total), LINK_FEATURES[i],
+
+        def detail(i: int) -> str:
+            if i < len(LINK_FEATURES):
+                return LINK_FEATURES[i]
+            # Name the piece of the address that pushed hardest in this direction.
+            sign = 1 if contrib[i] > 0 else -1
+            best = max(zip(weights.data * sign, weights.col), default=(0, None))
+            if "names" not in m:  # building the list takes longer than the rest of the request
+                m["names"] = m["vectorizer"].get_feature_names_out()
+            piece = m["names"][best[1]].strip("^$") if best[0] > 0 else ""
+            return piece or LETTER_PATTERN
+
+        return risk, [reason("LINK_FEATURE", _strength(abs(contrib[i]) / total), detail(int(i)),
                              "raises" if contrib[i] > 0 else "lowers", "link_model") for i in order]
 
     def similarity(self, masked: str) -> tuple[float, str, bool]:
@@ -207,9 +222,9 @@ class Engine:
             if any(r["code"] == "OFFICIAL_DOMAIN" for r in found):
                 p, p_model = OFFICIAL_LINK_RISK, None
             else:
-                # A shortener's own domain says nothing about where the link goes, so the model has no opinion on it.
-                hidden = link.registered in SHORTENERS
-                got = None if hidden else run("link_model", lambda: self.link_risk(link))
+                # Some addresses say nothing about their owner, such as a short link. The model has no opinion on them.
+                named = judged_link(link)
+                got = run("link_model", lambda: self.link_risk(named)) if named else None
                 p_model = got[0] if got else None
                 found += got[1] if got else []
                 known = [v for v in (p_rule, p_model) if v is not None]
@@ -234,8 +249,9 @@ class Engine:
         status["rules"] = {"name": "rules", "risk": None if rules is None else round(rules, 3), "status": "ok"}
 
         official_only = bool(links) and p_link is None and p_url == OFFICIAL_LINK_RISK
-        only_short = only_link and all(x.registered in SHORTENERS for x in links)
-        if p_text is None and p_link is None and not (official_only or only_short or blocklisted):
+        # Short links and pages anyone can publish: the address cannot be judged, so a person has to look.
+        only_unjudged = only_link and not official_only and all(judged_link(x) is None for x in links)
+        if p_text is None and p_link is None and not (official_only or only_unjudged or blocklisted):
             raise ModelsUnavailable("No learned model could analyse this input")
         # An official link says nothing about the message around it, so it needs the text model too.
         if official_only and not only_link and p_text is None and not blocklisted:
@@ -264,12 +280,14 @@ class Engine:
         if too_short:
             reasons = [r for r in reasons if r["code"] != "NO_REQUEST_FOUND"]
             reasons.append(reason("TOO_SHORT", "medium", direction="neutral", source="rules"))
-        if not blocklisted and (conflict or only_short or too_short or (odd and score < LOW)):
+        # An odd message that gives no way to respond is usually an operator offer, not an unknown scam.
+        can_respond = bool(links) or p_rules_msg is not None or bool(re.search(r"<(?:PHONE|ACCOUNT|EMAIL)>", text))
+        if not blocklisted and (conflict or only_unjudged or too_short or (odd and can_respond and score < LOW)):
             verdict = "needs_review"
         if verdict == "low_risk":
             scam_type = "none"
 
-        advice = _advice(verdict, reasons, bool(links))
+        advice = advice_for(verdict, reasons, bool(links))
         order = {"strong": 0, "medium": 1, "weak": 2}
         rank = {"threat_feed": 0, "rules": 1, "similarity": 2, "link_model": 3, "text_model": 4, "anomaly": 5}
         reasons.sort(key=lambda r: (r["direction"] != "raises", rank[r["source"]], order[r["strength"]]))
@@ -281,7 +299,7 @@ class Engine:
         }
 
 
-def _advice(verdict: str, reasons: list[dict], has_link: bool) -> list[str]:
+def advice_for(verdict: str, reasons: list[dict], has_link: bool) -> list[str]:
     if verdict == "low_risk":
         return ["STAY_CAREFUL"]
     codes = {r["code"] for r in reasons if r["direction"] == "raises"}

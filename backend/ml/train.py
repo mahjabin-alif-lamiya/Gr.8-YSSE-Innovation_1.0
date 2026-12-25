@@ -23,16 +23,19 @@ import sklearn
 from sklearn.ensemble import IsolationForest
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GroupShuffleSplit
+from sklearn.model_selection import GroupShuffleSplit, KFold
 
 from app.detectors import ARTIFACTS, HIGH, LOW, Engine, ModelsUnavailable, sha256
-from app.features import LINK_FEATURES, link_features, message_features, model_text
+from app.features import LETTER_PATTERN, LINK_FEATURES, link_features, link_text, message_features, model_text
 from app.preprocess import parse_link, prepare
 from app.rules import check_link, check_message, classify_scam_type, rule_risk
+from ml.banglish import transliterate
 
 SEED = 42
 MAX_FPR = 0.02
 SYNTHETIC_WEIGHT = 5.0
+BANGLISH_WEIGHT = 0.5     # a machine-made copy counts half as much as the message it came from
+NEAR_COPY = 0.8
 
 # None = drop the row. English "spam" mixes adverts with scams. BTTC "spam" adds betting adverts, sports posts and even
 # genuine myGP PIN and Daraz code messages, and leaving it out gave higher recall on the validation part.
@@ -140,6 +143,52 @@ def split(df: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def key_hash(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def frozen_split(df: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """The message split of version 1.1.0, read from a file.
+
+    `split` draws at random over all rows, so adding one written example used to move real messages between training
+    and test. With the file, a message once tested is never trained on. Rows that are not in the file only train, and
+    are dropped when they start like a held-out message.
+    """
+    parts = pd.read_csv(path, index_col="key").part
+    df = df.assign(part=df.key.map(key_hash).map(parts))
+    held_groups = set(df[df.part.isin(["calib", "val", "test"])].group)
+    new = df.part.isna()
+    return df[~(new & df.group.isin(held_groups))].fillna({"part": "train"}).reset_index(drop=True)
+
+
+def drop_near_copies(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove training messages that nearly repeat a held-out one, so held-out results are not flattered."""
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, max_features=60_000, dtype=np.float32)
+    X = vec.fit_transform(df.x)
+    train_rows = np.flatnonzero((df.part == "train").to_numpy())
+    closest = np.asarray((X[train_rows] @ X[np.flatnonzero((df.part != "train").to_numpy())].T).max(axis=1).todense())
+    return df.drop(index=df.index[train_rows[closest.ravel() >= NEAR_COPY]]).reset_index(drop=True)
+
+
+def drop_reviewed_labels(df: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Leave out training messages whose published label looks wrong. Held-out parts are never touched."""
+    wrong = set(pd.read_csv(path).key)
+    return df[~((df.part == "train") & df.key.map(key_hash).isin(wrong))].reset_index(drop=True)
+
+
+def language(masked: str) -> str:
+    """bn, banglish or en. Banglish = Latin letters with at least two common Bangla words, so it can miss some."""
+    plain = re.sub(r"<\w+>|https?\S+", "", masked)
+    bangla, latin = len(re.findall("[\u0980-\u09ff]", plain)), len(re.findall("[A-Za-z]", plain))
+    if bangla and bangla >= 0.3 * latin:
+        return "bn"
+    return "banglish" if len({w.lower() for w in _BANGLISH.findall(plain)}) >= 2 else "en"
+
+
+_BANGLISH = re.compile(r"\b(?:apnar|apni|ami|amar|tomar|taka|korun|kore|hobe|theke|jonno|koro|din|ache|nai|vai|bhai|ekhon|"
+                       r"pathan|jabe|nite|paben|sathe|ektu|korte|hoyeche|kalke|dekho|bolen|bolun)\b", re.I)
+
+
 # --- training ----------------------------------------------------------------------------------------------------------
 def anchor(model: dict, threshold: float) -> dict:
     """Shift the score so the validation threshold for the false-alarm cap lands on 0.40, the "suspicious" line.
@@ -160,9 +209,12 @@ def train_text(df: pd.DataFrame, max_features: int = 60_000) -> dict:
     tr, ca = df[df.part == "train"], df[df.part == "calib"]
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, max_features=max_features,
                           lowercase=False, dtype=np.float32)
-    clf = LogisticRegression(alpha=0.25, class_weight="balanced", max_iter=2000)
+    clf = LogisticRegression(alpha=0.1, class_weight="balanced", max_iter=2000)
+    bangla = tr[(tr.masked.map(language) == "bn") & ~tr.train_only]
+    latin = [model_text(prepare(transliterate(t)).text) for t in bangla.raw]
     # The few written examples count more, or thousands of public messages drown them out.
-    clf.fit(vec.fit_transform(tr.x), tr.label, sample_weight=np.where(tr.train_only, SYNTHETIC_WEIGHT, 1.0))
+    weight = np.r_[np.where(tr.train_only, SYNTHETIC_WEIGHT, 1.0), np.full(len(latin), BANGLISH_WEIGHT)]
+    clf.fit(vec.fit_transform([*tr.x, *latin]), np.r_[tr.label, bangla.label], sample_weight=weight)
     a, b = platt(clf.decision_function(vec.transform(ca.x)), ca.label.to_numpy())
     model, va = {"vectorizer": vec, "clf": clf, "a": a, "b": b}, df[df.part == "val"]
     return anchor(model, pick_threshold(va.label, text_probs(model, va.x)))
@@ -172,16 +224,31 @@ def link_matrix(df: pd.DataFrame) -> np.ndarray:
     return np.array([link_features(x) for x in df.link])
 
 
+def fit_letters(texts: np.ndarray, y: np.ndarray) -> tuple[TfidfVectorizer, LogisticRegression]:
+    vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 5), min_df=3, max_features=100_000, sublinear_tf=True,
+                          lowercase=False, dtype=np.float32)
+    return vec, LogisticRegression(alpha=1.0, max_iter=300).fit(vec.fit_transform(texts), y)
+
+
 def train_links(df: pd.DataFrame) -> dict:
-    X, y = link_matrix(df), df.label.to_numpy()
+    """LightGBM on shape features plus one column from a character model of the name."""
+    texts, y = np.array([link_text(x) for x in df.link], dtype=object), df.label.to_numpy()
     tr, ca, va = ((df.part == p).to_numpy() for p in ("train", "calib", "val"))
-    ds = lgb.Dataset(X[tr], y[tr], feature_name=LINK_FEATURES)
+    vec, clf = fit_letters(texts[tr], y[tr])
+    letters = clf.decision_function(vec.transform(texts))
+    # Training rows need a value from a model that has not seen them, or LightGBM would trust the column too much.
+    rows = np.flatnonzero(tr)
+    for a, b in KFold(5, shuffle=True, random_state=SEED).split(rows):
+        v, c = fit_letters(texts[rows[a]], y[rows[a]])
+        letters[rows[b]] = c.decision_function(v.transform(texts[rows[b]]))
+    X = np.column_stack([link_matrix(df), letters])
+    ds = lgb.Dataset(X[tr], y[tr], feature_name=[*LINK_FEATURES, LETTER_PATTERN])
     params = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 31, "min_data_in_leaf": 50,
               "feature_fraction": 0.8, "bagging_fraction": 0.8, "bagging_freq": 1, "seed": SEED, "verbose": -1}
     booster = lgb.train(params, ds, 600, valid_sets=[lgb.Dataset(X[va], y[va], reference=ds)],
                         callbacks=[lgb.early_stopping(40, verbose=False)])
     a, b = platt(booster.predict(X[ca], raw_score=True), y[ca])
-    model = {"booster": booster, "a": a, "b": b}
+    model = {"booster": booster, "vectorizer": vec, "clf": clf, "a": a, "b": b}
     return anchor(model, pick_threshold(y[va], link_probs(model, df[df.part == "val"])))
 
 
@@ -210,7 +277,7 @@ def scores_of(y, flagged) -> dict:
     y, f = np.asarray(y).astype(bool), np.asarray(flagged).astype(bool)
     tp, fp, fn, tn = int((y & f).sum()), int((~y & f).sum()), int((y & ~f).sum()), int((~y & ~f).sum())
     div = lambda a, b: round(a / b, 4) if b else None
-    return {"n": len(y), "tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": div(tp, tp + fp),
+    return {"n": len(y), "tp": tp, "fp": fp, "fn": fn, "tn": tn, "accuracy": div(tp + tn, len(y)), "precision": div(tp, tp + fp),
             "recall": div(tp, tp + fn), "f1": div(2 * tp, 2 * tp + fp + fn), "fpr": div(fp, fp + tn)}
 
 
@@ -226,7 +293,9 @@ def text_probs(model: dict, x) -> np.ndarray:
 
 
 def link_probs(model: dict, df: pd.DataFrame) -> np.ndarray:
-    return 1 / (1 + np.exp(-(model["a"] * model["booster"].predict(link_matrix(df), raw_score=True) + model["b"])))
+    letters = model["clf"].decision_function(model["vectorizer"].transform([link_text(x) for x in df.link]))
+    X = np.column_stack([link_matrix(df), letters])
+    return 1 / (1 + np.exp(-(model["a"] * model["booster"].predict(X, raw_score=True) + model["b"])))
 
 
 def model_report(df: pd.DataFrame, probs: np.ndarray) -> dict:

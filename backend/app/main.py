@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import campaigns, config
+from . import accounts, assistant, campaigns, config, history
 from .db import (CLEARED, Alert, Analysis, AuditLog, Indicator, Report, SessionLocal, User, blocked_hosts, create_tables,
                  import_blocklist_file, now, purge_old)
 from .detectors import Engine, ModelsUnavailable
@@ -75,6 +75,9 @@ app = FastAPI(title="SentinelAI API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=config.SESSION_SECRET or secrets.token_hex(32),
                    session_cookie="sentinel_session", max_age=8 * 3600, same_site="strict",
                    https_only=config.COOKIE_SECURE)
+app.include_router(accounts.router)
+app.include_router(history.router)
+app.include_router(assistant.router)
 
 
 @app.middleware("http")
@@ -248,10 +251,17 @@ def me(user: User = Depends(require_admin)):
     return {"email": user.email, "role": user.role}
 
 
-def _alert_out(alert: Alert, a: Analysis, reports: int) -> dict:
+def _reports(db, analysis_ids: list[str]) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for r in db.scalars(select(Report).where(Report.analysis_id.in_(analysis_ids)).order_by(Report.created_at.desc())):
+        out.setdefault(r.analysis_id, []).append({"reason": r.reason, "comment": r.comment_masked, "created_at": r.created_at})
+    return out
+
+
+def _alert_out(alert: Alert, a: Analysis, reports: list[dict]) -> dict:
     return {
         "id": alert.id, "status": alert.status, "decision": alert.decision, "note": alert.note,
-        "created_at": alert.created_at, "resolved_at": alert.resolved_at, "report_count": reports,
+        "created_at": alert.created_at, "resolved_at": alert.resolved_at, "report_count": len(reports), "reports": reports[:20],
         "analysis": {"id": a.id, "created_at": a.created_at.isoformat(), "input_type": a.input_type,
                      "masked_text": a.masked_text, "link_domain": a.link_domain, "score": a.score,
                      "verdict": a.verdict, "scam_type": a.scam_type, "model_version": a.model_version,
@@ -259,18 +269,17 @@ def _alert_out(alert: Alert, a: Analysis, reports: int) -> dict:
     }
 
 
-_report_count = select(func.count(Report.id)).where(Report.analysis_id == Analysis.id).correlate(Analysis).scalar_subquery()
-
-
 @app.get("/api/v1/alerts", response_model=list[AlertOut], dependencies=[Depends(require_admin)])
 def list_alerts(status: Literal["open", "resolved", "all"] = "open", limit: int = 50,
                 offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0):
-    q = select(Alert, Analysis, _report_count).join(Analysis, Alert.analysis_id == Analysis.id)
+    q = select(Alert, Analysis).join(Analysis, Alert.analysis_id == Analysis.id)
     if status != "all":
         q = q.where(Alert.status == status)
     q = q.order_by(case((Analysis.verdict == "needs_review", 0), else_=1), Alert.created_at.desc())
     with SessionLocal() as db:
-        return [_alert_out(*row) for row in db.execute(q.limit(max(1, min(limit, 100))).offset(offset))]
+        rows = db.execute(q.limit(max(1, min(limit, 100))).offset(offset)).all()
+        reports = _reports(db, [a.id for _, a in rows])
+        return [_alert_out(alert, a, reports.get(a.id, [])) for alert, a in rows]
 
 
 def _learn_from_decision(db, analysis: Analysis, decision: str, user: User) -> None:
@@ -313,8 +322,7 @@ def resolve_alert(alert_id: str, body: AlertUpdate, user: User = Depends(require
         if not alert:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "That case does not exist."})
         analysis = _decide(db, alert, body, user)
-        count = db.scalar(select(func.count(Report.id)).where(Report.analysis_id == analysis.id))
-        return _alert_out(alert, analysis, count)
+        return _alert_out(alert, analysis, _reports(db, [analysis.id]).get(analysis.id, []))
 
 
 @app.get("/api/v1/campaigns", dependencies=[Depends(require_admin)])

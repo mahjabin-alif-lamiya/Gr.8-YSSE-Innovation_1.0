@@ -44,3 +44,4 @@ jobs:
           check 'আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে। এখনই OTP দিন: bkash-verify.example' high_risk
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/stats)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/docs)" = 404
+          scripts/account.smoke.sh http://localhost:3000

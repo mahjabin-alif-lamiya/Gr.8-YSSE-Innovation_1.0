@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isAllowedProxyPath, proxyError, trustedClientIp } from "./proxy.ts";
+import { isAllowedProxyPath, isCrossSite, proxyError, trustedClientIp } from "./proxy.ts";
 
 test("does not trust arbitrary x-forwarded-for without an explicit boundary header", () => {
   const headers = new Headers({ "x-forwarded-for": "198.51.100.10" });
@@ -23,6 +23,29 @@ test("keeps unsupported proxy routes outside the allowlist", () => {
   assert.equal(isAllowedProxyPath("POST", "admin/users"), false);
   assert.equal(isAllowedProxyPath("GET", "metrics"), true);
   assert.equal(isAllowedProxyPath("PATCH", `alerts/${"a".repeat(32)}`), true);
+});
+
+test("allows the account, history and assistant routes with their methods only", () => {
+  const id = "a".repeat(32);
+  for (const [method, path] of [["POST", "account/register"], ["POST", "account/login"], ["POST", "account/logout"], ["GET", "account/me"],
+    ["GET", "history"], ["POST", "history"], ["GET", `history/${id}`], ["DELETE", `history/${id}`], ["GET", "assistant/status"], ["POST", "assistant/chat"]]) {
+    assert.equal(isAllowedProxyPath(method, path), true, `${method} ${path}`);
+  }
+  for (const [method, path] of [["DELETE", "history"], ["DELETE", `alerts/${id}`], ["GET", "history/1"], ["GET", "account/register"], ["POST", `history/${id}/x`]]) {
+    assert.equal(isAllowedProxyPath(method, path), false, `${method} ${path}`);
+  }
+});
+
+test("refuses changes started by another website", () => {
+  const from = (h: Record<string, string>) => isCrossSite("POST", new Headers(h));
+  assert.equal(from({ "sec-fetch-site": "same-origin" }), false);
+  assert.equal(from({ "sec-fetch-site": "cross-site" }), true);
+  assert.equal(from({ "sec-fetch-site": "same-site" }), true);
+  assert.equal(from({ origin: "https://a.example", host: "a.example" }), false);
+  assert.equal(from({ origin: "https://b.example", host: "a.example" }), true);
+  assert.equal(from({ origin: "null", host: "a.example" }), true);
+  assert.equal(from({}), false);
+  assert.equal(isCrossSite("GET", new Headers({ "sec-fetch-site": "cross-site" })), false);
 });
 
 test("returns a stable backend failure error shape", async () => {

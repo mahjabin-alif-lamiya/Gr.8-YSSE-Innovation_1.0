@@ -4,7 +4,7 @@ import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, create_engine, delete, select, text
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, UniqueConstraint, create_engine, delete, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from . import config
@@ -83,6 +83,40 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class Account(Base):
+    """An ordinary user. Administrators are in `users`, so no value here can grant administrator access."""
+    __tablename__ = "accounts"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class AccountSession(Base):
+    __tablename__ = "account_sessions"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # SHA-256 of the cookie value
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
+class SavedCheck(Base):
+    """A private copy of one masked result. It does not depend on the anonymous analysis, and nothing links back to it."""
+    __tablename__ = "saved_checks"
+    __table_args__ = (UniqueConstraint("account_id", "analysis_id"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    account_id: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"))
+    analysis_id: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime, index=True)  # when the message was checked
+    input_type: Mapped[str] = mapped_column(String(10))
+    masked_text: Mapped[str] = mapped_column(Text)
+    score: Mapped[int]
+    verdict: Mapped[str] = mapped_column(String(20))
+    scam_type: Mapped[str] = mapped_column(String(30))
+    detector_output: Mapped[dict] = mapped_column(JSON)
+    model_version: Mapped[str] = mapped_column(String(50))
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
@@ -117,6 +151,8 @@ def purge_old(db: Session) -> None:
     db.execute(delete(Report).where(Report.analysis_id.in_(old)))
     db.execute(delete(Alert).where(Alert.analysis_id.in_(old)))
     db.execute(delete(Analysis).where(Analysis.created_at < now() - timedelta(days=config.RETENTION_DAYS)))
+    db.execute(delete(SavedCheck).where(SavedCheck.created_at < now() - timedelta(days=config.RETENTION_DAYS)))
+    db.execute(delete(AccountSession).where(AccountSession.expires_at < now()))
     db.execute(delete(Indicator).where(Indicator.expires_at < now()))
 
 
