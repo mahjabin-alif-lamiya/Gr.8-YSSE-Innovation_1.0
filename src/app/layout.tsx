@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteFooter } from "@/components/home/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { AccountProvider } from "@/components/providers/account-provider";
@@ -16,13 +17,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="bn" suppressHydrationWarning>
-      <body className="min-h-screen bg-background">
+      <body className="min-h-screen overflow-x-clip bg-background">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <LanguageProvider>
             <AccountProvider>
             <TooltipProvider>
               <SiteHeader />
               <main className="mx-auto min-h-[calc(100vh-73px)] max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">{children}</main>
+              <SiteFooter />
               <Toaster />
               <AssistantWidget />
             </TooltipProvider>

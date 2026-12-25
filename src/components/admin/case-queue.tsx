@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import { SCAM_TYPE } from "@/constants/labels";
+import { REPORT, SCAM_TYPE } from "@/constants/labels";
 import { api } from "@/lib/api";
 import type { AlertCase, Decision } from "@/schemas/api";
 
@@ -99,7 +99,7 @@ export function CaseQueue({ alerts, openCount, status, onStatus, onChanged }: Pr
 }
 
 function CaseDetail({ item, decisions, onDone }: { item: AlertCase; decisions: Record<Decision, string>; onDone: () => Promise<void> }) {
-  const { t, date, errorText } = useLanguage();
+  const { t, date, label, errorText } = useLanguage();
   const [note, setNote] = useState(item.note);
   const [busy, setBusy] = useState(false);
   const a = item.analysis;
@@ -131,7 +131,7 @@ function CaseDetail({ item, decisions, onDone }: { item: AlertCase; decisions: R
             <h3 className="font-semibold">{t("ব্যবহারকারীর রিপোর্ট", "User reports")}</h3>
             {item.reports.map((report, index) => (
               <div key={`${report.created_at}-${index}`} className="rounded-lg border bg-muted/30 p-3 text-sm">
-                <p className="font-medium">{report.reason}</p>
+                <p className="font-medium">{label(REPORT, report.reason)}</p>
                 {report.comment && <p className="mt-1 text-muted-foreground">{report.comment}</p>}
                 <p className="mt-1 text-xs text-muted-foreground">{date(report.created_at)}</p>
               </div>

@@ -9,9 +9,29 @@ Checked on 25 December 2026, 09:20 to 10:01 (Bangladesh time). Everything below 
 | Model version | 1.2.0 |
 | Decision | **GO** for the submission and the demo, with the conditions at the end |
 
-This decision is for the commit above. The final interface changes and the Gemini consent text that the frontend team reports as finished were **not on GitHub at 09:59**, on any branch. After they are merged, repeat the short check under "Demonstration checklist".
+This report describes the commit above. The commit that is live now is shown by `/api/health`.
 
-Merging this report starts a new deployment, so the live commit id will then differ from the one above. The code is the same.
+### Changes after this report
+
+The new interface was merged at 10:05. A last check of every page then found these faults, and they were corrected:
+
+| Fault | Now |
+| --- | --- |
+| After saving one result, the next result could not be saved | Every new result can be saved |
+| On a phone, a signed-in user had no History or Log out | Both are in the menu |
+| Safety Guide and Help on the home page were marked "Soon" although the pages exist | They open |
+| A failed delete, log out or history page gave no useful message | A message is shown |
+| The home page was cut at the sides on wide screens, and Bangla words ran together | Full width, normal Bangla spacing |
+| The home page only described the checker | A working check on the home page. It stores nothing until the full result is opened |
+| The footer was only on the home page, and some Bangla text was half English | Footer on every page, plain Bangla |
+| Help did not say what a victim should do | Steps and official helplines are listed |
+| The assistant lost the question when a request failed | The question stays in the box |
+| The assistant sent visitors to the home page to check a message | It names the Scam Check page |
+| The fraud team saw report reasons as codes | They are in words |
+| The server log kept visitor addresses | The access log is off |
+| No `Strict-Transport-Security` header | Added |
+
+The assistant's instructions now also say that explaining a safety term is allowed when a short answer is asked for. "Assistant refusals" below shows the behaviour before that change. Models, scores, API addresses and database tables did not change.
 
 ## Architecture
 
@@ -141,12 +161,7 @@ The tests left a few unused accounts ending in `@example.test` in the live datab
 | Render may restart a free service at any time | Short outage. Rate limits and the assistant's daily count start again | Accept for the demo |
 | `main` cannot be protected on the current GitHub plan | Anyone with write access can change the live site with one push | Team rule: pull requests only |
 | A push to `feature/backend` also deploys, and that branch is old | It would replace the live site with an old version | Do not push to it. See "Old deployment branch" |
-| The assistant refuses some short English questions | A normal question can get the fixed refusal text | Ask in plain words, without setting the length |
-| The assistant tells visitors to paste a message on the home page | The checker is now on `/analyze` | Correct the text in `backend/app/assistant.py` after the event |
-| The README still lists `/` as the checker page | Readers look in the wrong place | Correct it in the final README |
-| On the verified commit, the assistant's consent text does not name Google Gemini | Visitors see that only on the privacy page | The frontend team reports a fix. Merge it and check it on the live site |
-| The server log contains visitor addresses | Personal data in Render's log. Message text is never logged | Turn off the access log after the event |
-| No `Content-Security-Policy` or `Strict-Transport-Security` header | One layer of browser protection is missing | Add after the event, with browser tests |
+| No `Content-Security-Policy` header | One layer of browser protection is missing | Add after the event, with browser tests |
 
 Limits of accounts and the assistant are in [BACKEND.md](BACKEND.md).
 
