@@ -20,7 +20,7 @@ type FeatureSectionProps = {
   /** Optional factual clarification shown under the points (e.g. links never opened). */
   note?: string;
   cta: FeatureCta;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; className?: string };
 };
 
 /**
@@ -107,7 +107,12 @@ export function FeatureSection({
     <Reveal className={cn(reversed && "lg:order-first")} delay={80}>
       <div className="overflow-hidden border-y border-border/70 bg-card/60 p-2 transition-transform duration-300 hover:-translate-y-1 sm:p-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- local optimized SVG asset */}
-        <img src={image.src} alt={image.alt} loading="lazy" className="h-auto w-full" />
+        <img
+          src={image.src}
+          alt={image.alt}
+          loading="lazy"
+          className={cn("h-auto w-full object-contain", image.className)}
+        />
       </div>
     </Reveal>
   ) : null;

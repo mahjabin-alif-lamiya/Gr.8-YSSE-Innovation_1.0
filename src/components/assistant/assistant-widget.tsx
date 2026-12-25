@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { usePathname, useRouter } from "next/navigation";
 
 const showNewest = (node: HTMLElement | null) => node?.scrollIntoView({ block: "nearest" });
 
@@ -14,6 +15,8 @@ type Turn = { role: "user" | "assistant"; text: string };
 
 export function AssistantWidget() {
   const { t, lang, errorText } = useLanguage();
+  const pathname = usePathname();
+  const router = useRouter();
   const [available, setAvailable] = useState(false);
   const [open, setOpen] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -29,7 +32,7 @@ export function AssistantWidget() {
     return () => { active = false; };
   }, []);
 
-  if (!available) return null;
+  if (pathname === "/assistant" || pathname.startsWith("/admin")) return null;
 
   const ready = adult && consent;
   const questions = [
@@ -99,7 +102,7 @@ export function AssistantWidget() {
           {turns.length > 0 && <button type="button" disabled={busy} onClick={() => { setTurns([]); setError(undefined); }} className="mt-3 text-xs text-muted-foreground underline underline-offset-4">{t("কথোপকথন মুছুন", "Clear conversation")}</button>}
         </section>
       )}
-      <Button onClick={() => setOpen((value) => !value)} className="pointer-events-auto size-14 rounded-full bg-primary text-primary-foreground shadow-lg" aria-expanded={open} aria-label={t("সহায়ক", "Assistant")}><Bot className="size-6" /></Button>
+      <Button onClick={() => router.push("/assistant")} className="group pointer-events-auto size-16 rounded-full border-2 border-cyan-200/80 bg-[#E6F7F2] p-1.5 text-primary shadow-[0_10px_30px_rgba(6,182,212,0.3)] transition-transform duration-200 hover:scale-110 dark:border-cyan-400/40 dark:bg-[#123B43] motion-safe:animate-[assistant-float_4s_ease-in-out_infinite]" aria-label={t("সহায়ক খুলুন", "Open assistant")}><img src="/images/sentinel-robot.svg" alt="" className="size-full transition-transform duration-200 group-hover:scale-105" /></Button>
     </div>
   );
 }
