@@ -3,7 +3,7 @@
 **Verification Date:** 25 December 2026  
 **Scope:** All external datasets, threat feeds, and first-party synthetic/audit datasets referenced in [`README.md`](../README.md), [`docs/TRAINING.md`](TRAINING.md), [`backend/ml/`](../backend/ml), [`render.yaml`](../render.yaml), and [`backend/.env.example`](../backend/.env.example).
 
-> **Verification Method:** Every external dataset licence in this document was verified directly against primary registry metadata and official source pages on **25 December 2026** (DataCite DOI REST API `api.datacite.org`, UCI Machine Learning Repository dataset page, HuggingFace Datasets API & dataset card `README.md`, and OpenPhish `terms.html`). No licence terms were assumed or inferred without primary-source confirmation.
+> **Verification status:** The licence references below preserve the verification recorded in the original QA audit on **25 December 2026**, including the listed primary registries and source pages. They were not independently re-queried during this documentation correction. Treat each recorded licence/terms claim as historical evidence pending fresh source verification.
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 2. Primary Compliance Findings & Risk Assessment
 
-1. **Academic Competition & Demo Status (Compliant):**  
+1. **Academic Competition & Demo Status (Historically assessed as compliant):**
    For the YSSE Innovation 1.0 competition and student demonstration (`README.md`: *"No institution uses SentinelAI yet"*), all eight external sources are used within academic / non-commercial evaluation bounds, provided proper attribution is preserved in documentation.
 2. **Commercial Deployment Blocker #1 — Bangalabarta (`CC BY-NC-SA 4.0`):**  
    `Bangalabarta` is licensed under **CC BY-NC-SA 4.0** (NonCommercial-ShareAlike), verified via DataCite DOI `10.17632/jfkfbw3gzh.3`. Because `text.joblib` and `similarity.joblib` are trained on Bangalabarta—and [`backend/ml/data/label_review.csv`](../backend/ml/data/label_review.csv) contains masked derivative samples from Bangalabarta—**SentinelAI cannot be deployed commercially (for example, sold to or operated for a commercial bank or mobile financial service)** without either obtaining written commercial permission from the Bangalabarta creators or retraining `text.joblib` and `similarity.joblib` without Bangalabarta and removing Bangalabarta-derived rows from `label_review.csv`.

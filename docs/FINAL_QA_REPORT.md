@@ -3,6 +3,7 @@
 **QA Date:** 25 December 2026  
 **Live Target:** `https://sentinelai-bd.onrender.com` (observed commit: `25cd0ccc9e8fb69e4efbdba4809327de02f48b3c`, Model `1.2.0`)  
 **Local `origin/main` Target:** `http://localhost:3011` + `http://127.0.0.1:8011` (branch `main` at `42a7652`, isolated temp SQLite DB, Model `1.2.0`)  
+**Evidence status:** These are historical observations from the commits shown above. They are not a verification of current main `77d440e`. The historical automated checks were not independently rerun against `77d440e`; no current deployment status is implied.
 **Application Code Changes Made:** **None** (`git diff` clean; all defects are reported prior to fixing per QA rules).  
 **Companion Licence Document:** [`docs/DATASET_LICENSES.md`](DATASET_LICENSES.md)
 
@@ -12,6 +13,8 @@
 
 End-to-end production QA, security validation, responsiveness testing, localization/theme verification, and dataset licence auditing were completed across the live Render deployment (`https://sentinelai-bd.onrender.com`), an isolated local `main` (`42a7652`) instance, in-process backend failure tests, and automated CI test suites.
 
+All test accounts, emails, phone numbers, tokens, passwords and message contents shown here are synthetic QA fixtures unless explicitly stated otherwise. They are not production credentials or confirmed personal records.
+
 ### Overall QA Matrix Summary
 
 | QA Domain | Live Production (`25cd0ccc...`) | Local `main` (`42a7652`) & Automated Suite | Notes |
@@ -20,7 +23,7 @@ End-to-end production QA, security validation, responsiveness testing, localizat
 | **2. Privacy Masking & Access Control** | **PARTIAL FAIL** (`BUG-01`: `SENSITIVE_PATH` leaks digits in URL paths) | **PARTIAL FAIL** (`BUG-01` in `detector_output`; all IDOR/CSRF/Admin/Header/Argon2/SHA-256 controls **PASS**) | `masked_text` & `comment_masked` had 0 leaks; `SENSITIVE_PATH` rule evidence (`rules.py:231`) leaked `/login/01711223344` / `/login/01812345678`. |
 | **3. Normal, Edge-Case & Failure Cases** | **PASS** (Bangla/English verdicts, `/attack-lab`, `/performance`, `/safety-guide`, `/help-support`) | **PASS** (all boundary, Unicode emoji, homograph, admin campaign loop, `502`/`503`/`429` failure checks passed) | Live `/` console showed 3x `net::ERR_INSUFFICIENT_RESOURCES` on concurrent RSC prefetches (`OBS-01`). |
 | **4. Responsiveness (`375`, `768`, `1440`)** | **PASS** (0 horizontal overflow; mobile auth drawer fixed) | **FAIL** (`BUG-02`: `main` mobile drawer shows `Login` while signed in; 0 overflow) | Tested at `1440x900`, `768x1024`, and `375x812`. |
-| **5. Bangla/English & Light/Dark Mode** | **PASS** (4-way mode switches & Bangla `/privacy` verified) | **FAIL** (`BUG-05`: `main` has untranslated header/privacy/CTA items) | Live deployment resolved `BUG-05` items present on `origin/main` `42a7652`. |
+| **5. Bangla/English & Light/Dark Mode** | **PASS** (4-way mode switches & Bangla `/privacy` verified) | **FAIL** (`BUG-05`: `main` has untranslated header/privacy/CTA items) | Live result was observed at `25cd0ccc...`; it was not independently rerun against current main `77d440e`. |
 | **6. Dataset Licence Verification** | **CONDITIONAL PASS** (academic demo compliant; commercial/org blockers identified) | **CONDITIONAL PASS** (no raw datasets committed) | `Bangalabarta` (`CC BY-NC-SA 4.0`) & `OpenPhish` (`feed.txt` personal/academic terms) block commercial use without re-licensing/retraining. |
 
 ---
@@ -29,12 +32,27 @@ End-to-end production QA, security validation, responsiveness testing, localizat
 
 > **Policy:** No application source files were modified during this QA pass. All findings below are documented for triage before applying fixes.
 
+### Evidence and screenshot index
+
+| Files | Scenario / environment | Tested version | Result |
+| --- | --- | --- | --- |
+| `01-live-home-bn-light-desktop.png`, `02-live-home-en-dark-desktop.png` | Homepage language/theme, live | `25cd0ccc...` | PASS |
+| `03-live-analyze-scam-bn-light.png`, `04-live-analyze-legit-en-dark.png` | Scam and legitimate analysis, live | `25cd0ccc...` | `03` records BUG-01; `04` PASS |
+| `05-live-attack-lab-desktop.png`, `06-live-performance-desktop.png` | Attack Lab and performance, live | `25cd0ccc...` | PASS |
+| `07-live-history-saved-desktop.png`, `08-live-analyze-second-check-save.png`, `09-live-history-detail.png` | Save and history, live | `25cd0ccc...` | PASS |
+| `10-live-tablet-768x1024.png`, `11-live-mobile-375x812.png`, `12-live-mobile-drawer-auth.png`, `13-live-bn-privacy-header.png` | Responsive/localized UI, live | `25cd0ccc...` | PASS (historical) |
+| `14-local-bug-weak-password-generic-error.png`, `15-local-bug-duplicate-email-generic-error.png` | Registration errors, local | `42a7652` | FAIL / BUG-03 |
+| `16-local-idor-blocked.png`, `17-local-admin-dashboard.png`, `18-local-failure-backend-down.png` | IDOR, admin isolation and backend failure, local | `42a7652` | PASS |
+| `19-local-main-bug-mobile-drawer.png`, `20-local-main-bug-savestate-stuck.png`, `21-local-main-bug-bn-privacy-header.png` | Local UI regressions | `42a7652` | FAIL / BUG-02, BUG-04, BUG-05 |
+
+The versions above come from the contemporaneous QA record; no screenshot independently embeds a verified commit hash. Any other version association is **unverified**. Screenshot `15` visibly contains the synthetic fixture `alice.qa@example.test`; its password is masked. No confirmed real credential was found in the reviewed screenshots.
+
 ### `BUG-01` — `SENSITIVE_PATH` Rule Evidence Leaks Unmasked Digits/Phone Numbers in URL Paths (Privacy Masking Defect)
 - **Severity:** Medium (Privacy / PII Exposure)
 - **Affects:** **Both** Live Production (`25cd0ccc9e8fb69e4efbdba4809327de02f48b3c`) and `origin/main` (`42a7652`)
 - **Code Location:** [`backend/app/rules.py#L230-L231`](../backend/app/rules.py#L230-L231) (`reason("SENSITIVE_PATH", "weak", link.path[:60])`)
 - **Reproduction Steps:**
-  1. Submit a message containing a URL whose path contains a sensitive keyword (`/login`) and a phone number or token, e.g. `http://bkash.com@bkash-kyc-verify.example/login/01711223344` (live) or `http://bkash.com:mysecret@evil-check.example/login/01812345678` (local).
+  1. Submit a message containing a URL whose path contains a sensitive keyword (`/login`) and a **synthetic** phone number or token, e.g. `http://example.test/login/<SYNTHETIC_PHONE>` (live) or `http://example.test/login/<SYNTHETIC_TOKEN>` (local).
   2. Inspect `masked_text`, `links[].display`, `reasons[].detail` in UI (`Why this result` / `কেন এই ফল`), and the persisted SQLite `detector_output` column.
 - **Expected Result:** Just as `prepare()` masks link paths (`re.sub(r"\d{4,}", "<NUM>", link.raw)`) and `Link.defanged` masks paths in `links[].display`, rule evidence in `reasons[].detail` must not expose raw phone numbers/tokens.
 - **Actual Result (**FAIL**):** While `masked_text` properly masked `/login/<NUM>`, the `SENSITIVE_PATH` rule output returned and displayed raw `/login/01711223344` (live) and `/login/01812345678` (local) verbatim in UI reason cards, `/api/analyze` JSON, `/admin` case views, and persisted SQLite `analyses.detector_output` & `saved_checks.detector_output`.
@@ -57,8 +75,8 @@ End-to-end production QA, security validation, responsiveness testing, localizat
 - **Affects:** Local `origin/main` (`42a7652`) *(Not probed destructively on live production to avoid error pollution)*
 - **Code Location:** [`src/constants/labels.ts#L121-L134`](../src/constants/labels.ts#L121-L134)
 - **Reproduction Steps:**
-  1. On `/register`, submit a weak password (`12345678`) -> backend returns `HTTP 422` (`WEAK_PASSWORD`).
-  2. On `/register`, submit an already-registered email (`alice.qa@example.test`) -> backend returns `HTTP 409` (`EMAIL_TAKEN`).
+  1. On `/register`, submit the documented **synthetic weak-password fixture** -> backend returns `HTTP 422` (`WEAK_PASSWORD`).
+  2. On `/register`, submit the documented **synthetic duplicate-email fixture** -> backend returns `HTTP 409` (`EMAIL_TAKEN`).
 - **Expected Result:** UI displays specific, localized Bangla/English guidance explaining why registration was rejected (weak password rules or duplicate email).
 - **Actual Result (**FAIL**):** `ERROR` lookup in `src/constants/labels.ts` lacks `WEAK_PASSWORD`, `EMAIL_TAKEN`, `TOO_LARGE`, `CROSS_SITE`, `CONSENT_REQUIRED`, `ASSISTANT_UNAVAILABLE`, `ASSISTANT_BUSY`, `ASSISTANT_TIMEOUT`, `ASSISTANT_FAILED`, and `BAD_RESPONSE`. Both `422 WEAK_PASSWORD` and `409 EMAIL_TAKEN` display `"Something went wrong. Try again."`.
 - **Evidence:** [`screenshots/14-local-bug-weak-password-generic-error.png`](screenshots/14-local-bug-weak-password-generic-error.png), [`screenshots/15-local-bug-duplicate-email-generic-error.png`](screenshots/15-local-bug-duplicate-email-generic-error.png).
@@ -120,12 +138,12 @@ End-to-end production QA, security validation, responsiveness testing, localizat
 
 | Test ID | Env | Synthetic Input / Target | Expected Masked Output | Actual Observed Output | Status | Screenshot |
 | --- | --- | --- | --- | --- | --- | --- |
-| `PRIV-01` | Live | Bangla scam with Bangla phone `০১৭১১২২৩৩৪৪`, email `test.qa@example.test`, OTP `482913`, disguised URL + path `/login/01711223344` | All phones, email, OTP, and URL path digits masked; plain-text URL | `masked_text`: `<PHONE>`, `<EMAIL>`, `<OTP>`, `/login/<NUM>`; plain text `<p>` (`0` `<a>` links). **Leak:** `SENSITIVE_PATH` reason bullet showed `/login/01711223344` unmasked (`BUG-01`). | **FAIL** (`BUG-01`) | [`03-live-analyze-scam-bn-light.png`](screenshots/03-live-analyze-scam-bn-light.png) |
-| `PRIV-02` | Local | Multi-PII synthetic input: Card `4532-0151-1283-0366`, A/C `123456789012`, Phones `+8801812345678` & `০১৯১২৩৪৫৬৭৮`, Email `victim.synth@example.test`, PIN `9876`, OTP `৫৫২৩৯১`, Userinfo secret `mysecret`, path `/login/01812345678` | `<CARD>`, `<ACCOUNT>`, `<PHONE>`, `<EMAIL>`, `<OTP>`, `mysecret` stripped, `/login/<NUM>` in all fields | `masked_text` & `links[0].display` masked all PII and stripped `mysecret`; **however** `SENSITIVE_PATH` leaked `/login/01812345678` into UI & SQLite `detector_output` (`BUG-01`). | **FAIL** (`BUG-01`) | — |
+| `PRIV-01` | Live | Bangla scam with synthetic phone/email/OTP fixtures and disguised URL path | All phones, email, OTP, and URL path digits masked; plain-text URL | `masked_text`: `<PHONE>`, `<EMAIL>`, `<OTP>`, `/login/<NUM>`; plain text `<p>` (`0` `<a>` links). **Leak:** `SENSITIVE_PATH` reason bullet showed unmasked path digits (`BUG-01`). | **FAIL** (`BUG-01`) | [`03-live-analyze-scam-bn-light.png`](screenshots/03-live-analyze-scam-bn-light.png) |
+| `PRIV-02` | Local | Multi-PII **synthetic** fixture: card/account/phone/email/PIN/OTP/token placeholders and path digits | `<CARD>`, `<ACCOUNT>`, `<PHONE>`, `<EMAIL>`, `<OTP>`, token stripped, `/login/<NUM>` in all fields | `masked_text` & `links[0].display` masked the fixtures; **however** `SENSITIVE_PATH` leaked raw path digits into UI & SQLite `detector_output` (`BUG-01`). | **FAIL** (`BUG-01`) | — |
 | `PRIV-03` | Local | Name & address boundary check: `Rahim Uddin, House 14, Dhanmondi, Dhaka — call 01700112233` | Phone masked (`<PHONE>`); name/address unmasked per `/privacy` notice | `Rahim Uddin, House 14, Dhanmondi, Dhaka - call <PHONE>` (matches documented pattern-masking scope) | **PASS** | [`20-local-main-bug-savestate-stuck.png`](screenshots/20-local-main-bug-savestate-stuck.png) |
-| `PRIV-04` | Local | Scam report comments with `Customer phone 01999887766 email helpdesk.synth@example.test` | Stored in `reports.comment_masked` & displayed in `/admin` as `<PHONE>` and `<EMAIL>` | `/admin` UI, `/api/alerts`, and SQLite `reports.comment_masked` (2 rows) showed `Customer phone <PHONE> email <EMAIL>` | **PASS** | [`17-local-admin-dashboard.png`](screenshots/17-local-admin-dashboard.png) |
+| `PRIV-04` | Local | Scam report comment with synthetic phone/email fixtures | Stored in `reports.comment_masked` & displayed in `/admin` as `<PHONE>` and `<EMAIL>` | `/admin` UI, `/api/alerts`, and SQLite `reports.comment_masked` (2 rows) showed masked values | **PASS** | [`17-local-admin-dashboard.png`](screenshots/17-local-admin-dashboard.png) |
 | `PRIV-05` | Local (DB) | SQLite temp DB (`sentinel_qa_local.db`) post-test audit across `analyses` (12 rows), `saved_checks` (1 row), `reports` (2 rows) | 0 raw PII tokens in `masked_text`, `comment_masked`, and `detector_output` | `masked_text` & `comment_masked`: `0` leaks. `detector_output`: `'01812345678'` leaked in 1 `analyses` & 1 `saved_checks` row via `SENSITIVE_PATH` (`BUG-01`). | **PARTIAL FAIL** | — |
-| `PRIV-06` | Local (In-Proc) | `assistant._clean("My password is SuperSecret99, OTP 482913, phone 01711223344, link https://evil.xyz/login")` | Password, OTP, phone masked; link defanged before Gemini call | Returned: `My password is <SECRET> OTP <OTP>, phone <PHONE>, link hxxps://evil[.]xyz/login` | **PASS** | — |
+| `PRIV-06` | Local (In-Proc) | `assistant._clean()` with synthetic password, OTP, phone and URL fixtures | Password, OTP, phone masked; link defanged before Gemini call | Returned masked password/OTP/phone and a defanged link | **PASS** | — |
 
 ### 2.2 Authorized Access-Control & Security Boundary Matrix
 
