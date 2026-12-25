@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200" role="img" aria-label="A compact futuristic AI assistant robot head with a sleek dark navy metallic shell, a smooth black glass visor and two glowing teal digital eyes.">
+  <!--
+    SentinelAI — "Sentinel Robot" premium assistant mark (redesign v2)
+    Original artwork. Square, transparent background.
+    Professional cybersecurity product aesthetic: dark navy metallic shell,
+    black glass visor, two minimal glowing teal digital eyes.
+    No antenna, no neck/body, no facial features, no decorative stars.
+
+    Animation hooks (for a future floating assistant widget):
+      #eye-left / #eye-right   — each eye is its own group; animate as a unit
+      #lid-left / #lid-right   — visor-colored eyelids at opacity 0, for blinks
+  -->
+  <defs>
+    <linearGradient id="shellG" x1="0.18" y1="0" x2="0.82" y2="1">
+      <stop offset="0" stop-color="#28506b"/>
+      <stop offset="0.42" stop-color="#153449"/>
+      <stop offset="1" stop-color="#0a1826"/>
+    </linearGradient>
+    <linearGradient id="shellEdge" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#5eead4" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0f766e" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="sideG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12293a"/>
+      <stop offset="1" stop-color="#081119"/>
+    </linearGradient>
+    <linearGradient id="visorG" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#0e1f2d"/>
+      <stop offset="0.55" stop-color="#07101a"/>
+      <stop offset="1" stop-color="#03070c"/>
+    </linearGradient>
+    <linearGradient id="eyeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9fff4"/>
+      <stop offset="0.5" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#22b8a6"/>
+    </linearGradient>
+    <radialGradient id="haloG" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glossG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="dropMd" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#03101a" flood-opacity="0.45"/>
+    </filter>
+    <filter id="glowSoft" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <clipPath id="visorClip">
+      <rect x="352" y="434" width="496" height="232" rx="116"/>
+    </clipPath>
+    <clipPath id="shellClip">
+      <rect x="268" y="300" width="664" height="600" rx="212"/>
+    </clipPath>
+  </defs>
+
+  <!-- ================= SIDE UNITS (tuck behind the head) ================= -->
+  <g>
+    <rect x="236" y="472" width="92" height="256" rx="34" fill="url(#sideG)"/>
+    <rect x="236" y="472" width="92" height="256" rx="34" fill="none" stroke="#5eead4" stroke-width="4" opacity="0.3"/>
+    <path d="M258 546 h48 M258 596 h48 M258 646 h34" stroke="#1d4257" stroke-width="10" stroke-linecap="round"/>
+
+    <rect x="872" y="472" width="92" height="256" rx="34" fill="url(#sideG)"/>
+    <rect x="872" y="472" width="92" height="256" rx="34" fill="none" stroke="#5eead4" stroke-width="4" opacity="0.3"/>
+    <path d="M894 546 h48 M894 596 h48 M908 646 h34" stroke="#1d4257" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <!-- ================= HEAD SHELL ================= -->
+  <g filter="url(#dropMd)">
+    <rect x="268" y="300" width="664" height="600" rx="212" fill="url(#shellG)"/>
+    <!-- metallic rim -->
+    <rect x="268" y="300" width="664" height="600" rx="212" fill="none" stroke="url(#shellEdge)" stroke-width="7"/>
+    <g clip-path="url(#shellClip)">
+      <!-- broad top-left sheen -->
+      <ellipse cx="452" cy="392" rx="212" ry="118" transform="rotate(-18 452 392)" fill="#ffffff" opacity="0.10"/>
+      <!-- crisp specular streak -->
+      <path d="M348 452 C372 372 438 328 526 316" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.34"/>
+      <path d="M372 470 C392 408 442 372 508 358" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.22"/>
+      <!-- teal bounce light along the lower shell -->
+      <path d="M330 826 C424 892 776 892 870 822" fill="none" stroke="#5eead4" stroke-width="20" stroke-linecap="round" opacity="0.16"/>
+      <!-- upper edge light -->
+      <path d="M330 372 C420 316 780 316 870 372" fill="none" stroke="#9df5e4" stroke-width="8" stroke-linecap="round" opacity="0.35"/>
+    </g>
+    <!-- inset frame around the visor -->
+    <rect x="340" y="422" width="520" height="256" rx="128" fill="#050c13" opacity="0.9"/>
+  </g>
+
+  <!-- ================= BLACK GLASS VISOR ================= -->
+  <g>
+    <rect x="352" y="434" width="496" height="232" rx="116" fill="url(#visorG)"/>
+    <!-- glass gloss, clipped to the visor -->
+    <g clip-path="url(#visorClip)">
+      <ellipse cx="470" cy="470" rx="180" ry="86" transform="rotate(-16 470 470)" fill="url(#glossG)"/>
+      <path d="M380 640 L560 434 L640 434 L460 666 Z" fill="#ffffff" opacity="0.05"/>
+    </g>
+    <!-- visor edge light -->
+    <rect x="352" y="434" width="496" height="232" rx="116" fill="none" stroke="#5eead4" stroke-width="5" opacity="0.4"/>
+    <path d="M420 452 C500 430 700 430 780 452" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.28"/>
+
+    <!-- ===== LEFT EYE ===== -->
+    <g id="eye-left">
+      <ellipse cx="495" cy="550" rx="132" ry="96" fill="url(#haloG)" filter="url(#glowSoft)"/>
+      <rect x="420" y="508" width="150" height="84" rx="42" fill="url(#eyeG)"/>
+      <rect x="438" y="520" width="66" height="26" rx="13" fill="#ffffff" opacity="0.6"/>
+      <g id="lid-left" opacity="0">
+        <rect x="416" y="504" width="158" height="92" rx="46" fill="#050c13"/>
+      </g>
+    </g>
+
+    <!-- ===== RIGHT EYE ===== -->
+    <g id="eye-right">
+      <ellipse cx="705" cy="550" rx="132" ry="96" fill="url(#haloG)" filter="url(#glowSoft)"/>
+      <rect x="630" y="508" width="150" height="84" rx="42" fill="url(#eyeG)"/>
+      <rect x="648" y="520" width="66" height="26" rx="13" fill="#ffffff" opacity="0.6"/>
+      <g id="lid-right" opacity="0">
+        <rect x="626" y="504" width="158" height="92" rx="46" fill="#050c13"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- shell reflection sweeping over the visor edge, for depth -->
+  <g clip-path="url(#shellClip)" opacity="0.5">
+    <path d="M300 700 C420 640 520 646 610 700" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.16"/>
+  </g>
+</svg>
