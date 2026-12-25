@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   alertSchema, analysisSchema, campaignSchema, metricsSchema, statsSchema, type Decision,
 } from "@/schemas/api";
+import { accountSchema, historyListSchema, historyDetailSchema, assistantStatusSchema, assistantResponseSchema } from "@/schemas/api";
 
 export class ApiError extends Error {
   constructor(public code: string, public status: number) {
@@ -51,4 +52,14 @@ export const api = {
     call("campaigns/resolve", z.object({ resolved: z.number() }), { method: "POST", body: { alert_ids, decision } }),
   resolve: (id: string, decision: Decision, note: string) =>
     call(`alerts/${id}`, alertSchema, { method: "PATCH", body: { decision, note } }),
+  accountMe: () => call("account/me", accountSchema),
+  accountLogin: (email: string, password: string) => call("account/login", accountSchema, { method:"POST", body:{email,password} }),
+  accountRegister: (email: string, password: string) => call("account/register", accountSchema, { method:"POST", body:{email,password} }),
+  accountLogout: () => call<void>("account/logout", null, { method:"POST" }),
+  saveHistory: (analysis_id: string) => call("history", historyDetailSchema, { method:"POST", body:{analysis_id} }),
+  history: (limit=20, offset=0) => call(`history?limit=${limit}&offset=${offset}`, historyListSchema),
+  historyDetail: (id: string) => call(`history/${id}`, historyDetailSchema),
+  deleteHistory: (id: string) => call<void>(`history/${id}`, null, { method:"DELETE" }),
+  assistantStatus: () => call("assistant/status", assistantStatusSchema),
+  assistantChat: (body: {message:string; language:"bn"|"en"; consent:boolean; analysis_id?:string; history:Array<{role:"user"|"assistant";text:string}>}) => call("assistant/chat", assistantResponseSchema, { method:"POST", body }),
 };
