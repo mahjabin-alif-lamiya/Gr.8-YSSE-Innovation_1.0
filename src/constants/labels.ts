@@ -130,5 +130,12 @@ export const ERROR: Record<string, Label> = {
   WRONG_LOGIN: ["ইমেইল বা পাসওয়ার্ড ভুল।", "The email or password is wrong."],
   LOGIN_REQUIRED: ["আবার লগইন করুন।", "Sign in again."],
   NOT_FOUND: ["এটি আর নেই বা মেয়াদ শেষ।", "This no longer exists or has expired."],
+  CONSENT_REQUIRED: ["সহায়ক ব্যবহার করতে সম্মতি দিন।", "Consent is required to use the assistant."],
+  ASSISTANT_UNAVAILABLE: ["সহায়কটি এখন চালু নেই।", "The assistant is not available right now."],
+  ASSISTANT_BUSY: ["সহায়কটি ব্যস্ত। একটু পরে চেষ্টা করুন।", "The assistant is busy. Try again shortly."],
+  ASSISTANT_TIMEOUT: ["সহায়ক সময়মতো উত্তর দেয়নি।", "The assistant did not respond in time."],
+  ASSISTANT_FAILED: ["সহায়ক উত্তর দিতে পারেনি।", "The assistant could not answer."],
+  WEAK_PASSWORD: ["আরও শক্তিশালী পাসওয়ার্ড ব্যবহার করুন।", "Use a stronger password."],
+  EMAIL_TAKEN: ["এই ইমেইল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে।", "An account with this email already exists."],
   ERROR: ["কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।", "Something went wrong. Try again."],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Detectors, MarkedMessage, Reasons } from "@/components/shared/result-details";
@@ -49,7 +49,7 @@ export function AnalyzeView() {
 
   const { result } = state;
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-4xl space-y-8">
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -57,8 +57,9 @@ export function AnalyzeView() {
           if (text.trim() && !state.loading) void check(text);
         }}
       >
-        <h1 className="text-3xl leading-tight font-bold sm:text-4xl">
-          {t("গ্রাহকের মেসেজটা কি আসল, নাকি প্রতারণা?", "Is the customer’s message real, or a scam?")}
+        <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">{t("প্রতারণা যাচাই", "Scam Check")}</p>
+        <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
+          {t("বিশ্বাস করার আগে যাচাই করুন।", "Check Before You Trust.")}
         </h1>
         <Label htmlFor="message" className="text-base font-normal text-muted-foreground">
           {t(
@@ -66,6 +67,7 @@ export function AnalyzeView() {
             "When someone brings a suspicious SMS or link to your helpdesk, paste it here. You can also check one you received yourself. We never open the link.",
           )}
         </Label>
+        <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <Textarea
           id="message"
           value={text}
@@ -74,15 +76,19 @@ export function AnalyzeView() {
           rows={5}
           className="min-h-32 bg-card text-lg md:text-lg"
           aria-describedby="message-help"
+          placeholder={t("সন্দেহজনক মেসেজ বা লিংক এখানে পেস্ট করুন...", "Paste a suspicious message or URL here...")}
         />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" className="text-base" disabled={!text.trim() || state.loading}>
             {state.loading && <Loader2 className="animate-spin" aria-hidden />}
             {state.loading ? t("যাচাই হচ্ছে", "Checking") : t("যাচাই করুন", "Check message")}
           </Button>
+          <Button type="button" variant="ghost" size="lg" disabled={!text || state.loading} onClick={() => { setText(""); setState({ loading: false }); }}><RotateCcw className="size-4" />{t("মুছে দিন", "Clear")}</Button>
           <span id="message-help" className="text-sm text-muted-foreground tabular-nums">
             {num(Array.from(text).length)} / {num(MAX_CHARS)}
           </span>
+        </div>
+        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary" />{t("আপনার লিংক কখনো খোলা বা ফেচ করা হয় না—শুধু লেখা হিসেবে বিশ্লেষণ করা হয়।", "Submitted links are never opened or fetched—they are analyzed as text only.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">{t("উদাহরণ দিয়ে দেখুন:", "Try an example:")}</span>
@@ -106,7 +112,7 @@ export function AnalyzeView() {
           ref={resultRef}
           tabIndex={-1}
           aria-labelledby="verdict"
-          className={cn("rounded-xl border-t-4 bg-card p-5 shadow-sm outline-none sm:p-7", VERDICT_STYLE[result.verdict].border)}
+          className={cn("rounded-2xl border-t-4 bg-card p-5 shadow-lg outline-none sm:p-8", VERDICT_STYLE[result.verdict].border)}
         >
           <h2 id="verdict"><VerdictTag verdict={result.verdict} className="text-3xl font-bold whitespace-normal" /></h2>
           <p className="mt-1 text-lg">{t(...VERDICT[result.verdict].meaning)}</p>
@@ -115,6 +121,7 @@ export function AnalyzeView() {
             {result.advice_codes.map((code) => <li key={code}>{label(ADVICE, code)}</li>)}
           </ul>
           <div className="mt-6 max-w-md"><ScoreScale score={result.score} verdict={result.verdict} /></div>
+          <p className="mt-2 text-xs text-muted-foreground">{t("এই স্কোরটি ঝুঁকির ক্রম, প্রতারণার সম্ভাবনা নয়।", "This score ranks risk; it is not the probability of a scam.")}</p>
           {result.id && result.saved && account && <Button className="mt-5" variant="outline" disabled={saveState === "saving" || saveState === "saved"} onClick={async()=>{setSaveState("saving");try{await api.saveHistory(result.id!);setSaveState("saved")}catch{setSaveState("error")}}}>{saveState === "saved" ? t("সংরক্ষিত হয়েছে","Saved") : saveState === "error" ? t("আবার চেষ্টা করুন","Try again") : t("History-তে save করুন","Save to history")}</Button>}
 
           <div className="mt-6 space-y-7">
