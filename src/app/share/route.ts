@@ -18,11 +18,11 @@ export async function POST(request: Request) {
   // "<" is escaped so that a shared "</script>" stays plain text.
   const safe = JSON.stringify(text).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   return new Response(
-    `<!doctype html><meta charset="utf-8"><title>SentinelAI</title><script>try{sessionStorage.setItem("${SHARED_KEY}",${safe})}catch(e){}location.replace("/")</script>`,
+    `<!doctype html><meta charset="utf-8"><title>SentinelAI</title><script>try{sessionStorage.setItem("${SHARED_KEY}",${safe})}catch(e){}location.replace("/analyze")</script>`,
     { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
   );
 }
 
 export function GET(request: Request) {
-  return new Response(null, { status: 303, headers: { Location: new URL("/", request.url).pathname } });
+  return new Response(null, { status: 303, headers: { Location: new URL("/analyze", request.url).pathname } });
 }
