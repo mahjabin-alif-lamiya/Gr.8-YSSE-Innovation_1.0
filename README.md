@@ -48,6 +48,8 @@ Browser -> Next.js (src/app/api) -> FastAPI (backend/app) -> models, rules, thre
 ```
 
 - [backend/README.md](backend/README.md): API, scoring formula, security, limits
+- [docs/API_CONTRACT.md](docs/API_CONTRACT.md): every address the frontend can call
+- [docs/BACKEND.md](docs/BACKEND.md): accounts, private history, assistant, database changes, tests
 - [docs/DEMO.md](docs/DEMO.md): the presentation story, step by step
 - [docs/TRAINING.md](docs/TRAINING.md): datasets, training, results, retraining
 

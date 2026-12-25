@@ -24,3 +24,4 @@ services:
       - {key: COOKIE_SECURE, value: "true"}
       - {key: FEED_URL, value: https://openphish.com/feed.txt}
       - {key: CLIENT_IP_HEADER, value: cf-connecting-ip}
+      - {key: GEMINI_API_KEY, sync: false} # typed in by hand on the Environment page. Empty: the assistant is off

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { isAllowedProxyPath, proxyError, trustedClientIp } from "@/lib/proxy";
+import { isAllowedProxyPath, isCrossSite, proxyError, SESSION_COOKIES, trustedClientIp } from "@/lib/proxy";
 
 // The browser talks to Next.js only. This is the complete list of backend calls it can reach.
 const MAX_BODY = 64 * 1024;
@@ -7,10 +7,11 @@ const MAX_BODY = 64 * 1024;
 async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">) {
   const path = (await ctx.params).path.join("/");
   if (!isAllowedProxyPath(request.method, path)) return proxyError(404, "NOT_FOUND", "Unknown address.");
+  if (isCrossSite(request.method, request.headers)) return proxyError(403, "CROSS_SITE", "This request came from another website.");
 
   const headers = new Headers({ Accept: "application/json" });
-  const cookie = request.cookies.get("sentinel_session");
-  if (cookie) headers.set("Cookie", `sentinel_session=${cookie.value}`);
+  const cookies = SESSION_COOKIES.map((name) => request.cookies.get(name)).filter((c) => c !== undefined);
+  if (cookies.length) headers.set("Cookie", cookies.map((c) => `${c.name}=${c.value}`).join("; "));
   if (process.env.BACKEND_PROXY_KEY) {
     headers.set("X-Proxy-Key", process.env.BACKEND_PROXY_KEY);
     // Only trust an explicitly configured edge header. Never fall back to a client-controlled forwarding header.
@@ -48,4 +49,4 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/[...path]">
   }
 }
 
-export { forward as GET, forward as PATCH, forward as POST };
+export { forward as DELETE, forward as GET, forward as PATCH, forward as POST };

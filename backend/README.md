@@ -31,17 +31,22 @@ API reference with all fields: `http://localhost:8000/docs`.
 | `GET /api/v1/metrics` | Public | Saved evaluation results |
 | `GET /health` | Public | Database and detector status |
 | `POST /api/v1/auth/login`, `/logout`, `GET /auth/me` | Login: 5 a minute | Administrator session |
-| `GET /api/v1/alerts` | Admin | Cases, conflicts first |
+| `POST /api/v1/account/register`, `/login`, `/logout`, `GET /account/me` | Register and login: 5 a minute | Optional user account |
+| `GET`, `POST /api/v1/history`, `GET`, `DELETE /history/{id}` | Signed-in user | Own saved checks |
+| `GET /api/v1/assistant/status`, `POST /assistant/chat` | Public, 10 a minute | Safety assistant, needs `GEMINI_API_KEY` |
+| `GET /api/v1/alerts` | Admin | Cases with their reports, conflicts first |
 | `PATCH /api/v1/alerts/{id}` | Admin | Record a decision and note |
 | `GET /api/v1/campaigns` | Admin | Open cases grouped by shared link or near-identical text |
 | `POST /api/v1/campaigns/resolve` | Admin | One decision for a whole group |
 | `GET /api/v1/stats` | Admin | Counts by day, type and verdict |
 
+The full contract is in [docs/API_CONTRACT.md](../docs/API_CONTRACT.md), and accounts, history and the assistant are explained in [docs/BACKEND.md](../docs/BACKEND.md).
+
 Every error has the shape `{"error": {"code": "...", "message": "..."}}`.
 
 ## For the frontend
 
-- Call the API from the Next.js server only, never from the browser. There is no CORS setting. Pass the `sentinel_session` cookie through, and send the visitor's IP in `X-Forwarded-For` together with `X-Proxy-Key`. `src/app/api/[...path]/route.ts` does this.
+- Call the API from the Next.js server only, never from the browser. There is no CORS setting. Pass the `sentinel_session` and `sentinel_account` cookies through, and send the visitor's IP in `X-Forwarded-For` together with `X-Proxy-Key`. `src/app/api/[...path]/route.ts` does this.
 - Translate `advice_codes` and reason `code` into Bangla and English. Show `detail` as plain text, except `LINK_FEATURE` (a feature name) and `SIMILAR_TO_KNOWN_SCAM` (a scam type), which are codes too.
 - `highlights` are positions in `masked_text`, counted in Unicode code points. In JavaScript use `Array.from(masked_text)`, because emoji take two units in a normal string.
 - Show `links[].display` as text, never as a clickable link.
@@ -84,5 +89,5 @@ Each model is shifted so that 0.40, the "suspicious" line, is the validation thr
 - Rate limits are held in memory, so run one worker.
 - Old messages are deleted on the first analysis of each day.
 - The official domain list in `app/rules.py` was written by hand. Confirm each entry before relying on it.
-- Tables are created at startup. Changing a column later needs a migration.
+- Missing tables are created at startup. Changing a column later needs a migration.
 - Voice calls, files and images are not analysed.

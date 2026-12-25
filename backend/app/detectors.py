@@ -287,7 +287,7 @@ class Engine:
         if verdict == "low_risk":
             scam_type = "none"
 
-        advice = _advice(verdict, reasons, bool(links))
+        advice = advice_for(verdict, reasons, bool(links))
         order = {"strong": 0, "medium": 1, "weak": 2}
         rank = {"threat_feed": 0, "rules": 1, "similarity": 2, "link_model": 3, "text_model": 4, "anomaly": 5}
         reasons.sort(key=lambda r: (r["direction"] != "raises", rank[r["source"]], order[r["strength"]]))
@@ -299,7 +299,7 @@ class Engine:
         }
 
 
-def _advice(verdict: str, reasons: list[dict], has_link: bool) -> list[str]:
+def advice_for(verdict: str, reasons: list[dict], has_link: bool) -> list[str]:
     if verdict == "low_risk":
         return ["STAY_CAREFUL"]
     codes = {r["code"] for r in reasons if r["direction"] == "raises"}

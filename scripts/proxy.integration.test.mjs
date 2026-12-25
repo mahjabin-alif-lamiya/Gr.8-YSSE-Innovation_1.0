@@ -21,7 +21,7 @@ const backend = http.createServer((request, response) => {
     }
     response.writeHead(200, {
       "content-type": "application/json",
-      "set-cookie": ["sentinel_session=refreshed; HttpOnly; SameSite=Strict"],
+      "set-cookie": ["sentinel_session=refreshed; HttpOnly; SameSite=Strict", "sentinel_account=new; HttpOnly; SameSite=Strict"],
     });
     response.end(JSON.stringify({
       cookie: request.headers.cookie ?? null,
@@ -66,6 +66,16 @@ test("forwards only the session, proxy key, and configured edge IP", async () =>
   assert.equal(data.cookie, "sentinel_session=original");
   assert.equal(data.proxyKey, "proxy-test");
   assert.equal(data.forwarded, "203.0.113.4");
+});
+
+test("carries the account cookie both ways, forwards DELETE and refuses other websites", async () => {
+  const response = await fetch(`${base}/api/history/${"a".repeat(32)}`, {
+    method: "DELETE", headers: { cookie: "theme=dark; sentinel_account=mine; sentinel_session=admin" },
+  });
+  assert.equal((await response.json()).cookie, "sentinel_session=admin; sentinel_account=mine");
+  assert.equal(response.headers.getSetCookie().length, 2);
+  const cross = await fetch(`${base}/api/account/login`, { method: "POST", body: "{}", headers: { "sec-fetch-site": "cross-site" } });
+  assert.equal(cross.status, 403);
 });
 
 test("preserves upstream cookies and unauthorized responses", async () => {

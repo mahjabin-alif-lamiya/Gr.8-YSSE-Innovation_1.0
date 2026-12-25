@@ -20,6 +20,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       FEED_URL: ${FEED_URL:-}
       PROXY_KEY: ${PROXY_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
     depends_on:
       db: {condition: service_healthy}
     # Local only: the browser must go through Next.js
