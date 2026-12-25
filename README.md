@@ -90,7 +90,11 @@ To run it elsewhere, use `docker compose up` for the API with PostgreSQL, or bui
 
 ## Disclosure
 
-- **Data:** Bangalabarta, BTTC, SMS Phishing Dataset, PhiUSIIL, OpenPhish feed. Two more datasets are used only for the final test. Links are in `docs/TRAINING.md`.
+- **Data and licences** (read from the dataset pages on 25 December 2026, links in `docs/TRAINING.md`):
+  - Training: Bangalabarta (**CC BY-NC-SA 4.0: no commercial use, share alike**), BTTC (CC BY 4.0), SMS Phishing Dataset (CC BY 4.0), PhiUSIIL (CC BY 4.0).
+  - Tests only: Financial scams detection (CC BY 4.0), Labeled Bangla SMS Spam and Ham (CC BY 4.0), BnSentMix (MIT).
+  - Threat list: OpenPhish feed, under its own terms.
+  - Before any commercial use: get permission from the owners of Bangalabarta, or retrain without it.
 - **Synthetic data:** 165 written training examples in `backend/ml/synthetic.py`, never used in a reported test.
 - **AI assistance:** Claude Code helped with planning, code, tests and documentation. The assistant on the site uses Google Gemini.
 - Nothing on screen is simulated. The example buttons only fill the text box.

@@ -16,7 +16,7 @@ Mendeley blocks scripts, so download its files in a browser. Put them in `backen
 | `bangla_ham.csv` | [Labeled Bangla SMS Spam and Ham (2026)](https://data.mendeley.com/datasets/hhd43jbv9p/1): 3,999 SMS | **Final test only.** Ham is used. Spam is dropped, because spam is not the same as a scam |
 | none | [OpenPhish feed](https://openphish.com/feed.txt) | Fresh test only. The notebook downloads it |
 
-The two final-test datasets are CC BY 4.0, read from their pages on 25 December 2026. Check the licence on the other dataset pages and list it in the submission.
+Licences, read from the dataset pages on 25 December 2026: Bangalabarta is **CC BY-NC-SA 4.0** (no commercial use, share alike). BTTC, the SMS Phishing Dataset, PhiUSIIL and the two final-test datasets are CC BY 4.0. OpenPhish has its own terms.
 
 Optional but valuable: `backend/ml/data/team_messages.csv` (column `text`) and `team_links.csv` (column `url`) with real, legitimate Bangladeshi items. They measure false alarms. Git ignores both files.
 
